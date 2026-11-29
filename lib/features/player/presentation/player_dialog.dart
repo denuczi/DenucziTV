@@ -10,6 +10,7 @@ import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/errors/app_exception.dart';
 import '../../../core/models/account.dart';
 import '../../../core/models/app_controller.dart';
 import '../../../core/network/network_client.dart';
@@ -18,7 +19,12 @@ import '../../personal_library/application/personal_library_controller.dart';
 import '../../personal_library/presentation/library_controls.dart';
 import '../application/playback_retry_controller.dart';
 import '../application/live_channel_input_controller.dart';
+import '../application/clearkey_restream.dart';
+import '../data/clearkey_license_client.dart';
+import '../domain/dash_manifest.dart';
 import '../domain/live_channel_directory.dart';
+import '../../m3u/domain/m3u_drm.dart';
+import '../../m3u/domain/m3u_playlist.dart';
 import '../../personal_library/domain/playback_policy.dart';
 import '../../library/data/xtream_api.dart';
 import '../../library/domain/media_models.dart';
@@ -94,8 +100,20 @@ class _PlayerDialogState extends State<PlayerDialog> {
   late final LiveChannelInputController _channelInput;
   final _liveNotice = ValueNotifier<LiveChannelNotice?>(null);
   Timer? _liveNoticeTimer;
+  /// Decrypting restream state for ClearKey channels. Created lazily so a
+  /// player without protected entries never touches ffmpeg.
+  ClearKeyRestream? _restream;
+  ClearKeyLicenseClient? _licenseClient;
+  /// Whether the queue opened as a single item because it holds protected
+  /// entries; navigation then re-opens instead of using mpv's playlist.
+  bool _singleItemOpen = false;
+  /// Quality selection for decrypting restreams. `null` bandwidth means
+  /// auto (the highest rendition the provider offers).
+  List<DashQuality>? _drmQualities;
+  int? _drmBandwidth;
 
   bool get _isSeriesQueue => widget.episodeQueue.isNotEmpty;
+  late final Future<void> _tuned = _tunePlayer();
   List<MediaEntry> get _items =>
       _isSeriesQueue ? widget.episodeQueue : [_activeLiveMedia ?? widget.media];
   bool get _isLive => widget.media.kind == LibraryKind.live;
@@ -256,6 +274,11 @@ class _PlayerDialogState extends State<PlayerDialog> {
     );
     _player = Player();
     _video = VideoController(_player);
+    // media_kit 1.2.x hardcodes mpv defaults that break live restreams: a 5s
+    // network timeout aborts while the decoder fetches its first fragment,
+    // and cache-on-disk fails outright where no cache file can be written.
+    // Both are retuned before any media is opened. All channels benefit.
+    unawaited(_tunePlayer());
     _accessRevocations = _credentials?.accessGrant?.revocations.listen(
       (_) => _revokeSession(),
     );
@@ -319,6 +342,11 @@ class _PlayerDialogState extends State<PlayerDialog> {
       if (!mounted || playlist.medias.isEmpty) {
         return;
       }
+      // Single-item queues are dialog-driven; the native playlist index has
+      // no relation to the queue position.
+      if (_singleItemOpen) {
+        return;
+      }
       final nextIndex = playlist.index.clamp(0, _items.length - 1).toInt();
       if (_currentIndex == nextIndex) {
         return;
@@ -349,13 +377,33 @@ class _PlayerDialogState extends State<PlayerDialog> {
       if (completed && _currentMedia.kind != LibraryKind.live) {
         _recordProgress(_currentMedia, completed: true);
       }
+      if (completed && _hasNext && _singleItemOpen) {
+        // Protected queues have no native auto-advance; navigation re-opens
+        // through the restream path instead.
+        unawaited(_goTo(_currentIndex + 1));
+        return;
+      }
       _updatePlayerState(() => _completed = completed && !_hasNext);
     });
     if (widget.media.sourceScope.isNotEmpty && !app.canUseMedia(widget.media)) {
       _stopUnavailable();
     } else {
-      unawaited(_open());
+      unawaited(_tuned.then((_) => _open()));
       if (_isLive) unawaited(_loadLiveDirectory());
+    }
+  }
+
+  /// media_kit 1.2.x hardcodes mpv defaults tuned for files, not for
+  /// decrypting restreams whose first byte can take longer than its 5s
+  /// network timeout, and whose demuxer cache must not depend on a writable
+  /// disk file. Applied once per player, before any media is opened.
+  Future<void> _tunePlayer() async {
+    try {
+      final native = _player.platform as NativePlayer;
+      await native.setProperty('network-timeout', '30');
+      await native.setProperty('cache-on-disk', 'no');
+    } catch (_) {
+      // Tuning is best effort: the defaults still allow normal playback.
     }
   }
 
@@ -684,6 +732,7 @@ class _PlayerDialogState extends State<PlayerDialog> {
 
   Future<void> _stopNativeSession() async {
     if (_nativeDisposed) return;
+    unawaited(_restream?.stop());
     try {
       await _player.stop();
     } catch (_) {
@@ -739,7 +788,10 @@ class _PlayerDialogState extends State<PlayerDialog> {
     final accountId = _playbackAccountId;
     if (library == null ||
         accountId == null ||
-        _currentMedia.kind == LibraryKind.live) {
+        _currentMedia.kind == LibraryKind.live ||
+        // A decrypting restream emits a live-edge MPEG-TS without a seek
+        // index, so resuming into a position is not possible.
+        _drmFor(_currentMedia) != null) {
       return null;
     }
     try {
@@ -795,7 +847,120 @@ class _PlayerDialogState extends State<PlayerDialog> {
     return '$minutes:$seconds';
   }
 
+  /// The playlist-declared protection of an entry, if any. Xtream sources
+  /// never carry DRM metadata.
+  M3uDrm? _drmFor(MediaEntry entry) =>
+      _app.isM3uAccount ? _app.playlistStream(entry)?.drm : null;
+
+  String _qualityButtonLabel() {
+    final qualities = _drmQualities;
+    if (qualities == null || qualities.isEmpty) return '';
+    final selected = _drmBandwidth;
+    if (selected == null) return context.l10n.qualityAuto;
+    final nearest = qualities.reduce(
+      (a, b) => (a.bandwidth - selected).abs() <= (b.bandwidth - selected).abs()
+          ? a
+          : b,
+    );
+    return nearest.label;
+  }
+
+  String _qualityOptionLabel(DashQuality quality) {
+    final megabits = (quality.bandwidth / 1000000).toStringAsFixed(1);
+    return '${quality.label} · $megabits Mbps';
+  }
+
+  void _showFatalFailure(String message) {
+    // Unsupported protection and unresolvable keys must not enter the
+    // automatic retry loop: repeating them cannot succeed. Manual retry
+    // stays available from the failure view.
+    if (!mounted || _sessionRevoked || _sourceUnavailable) return;
+    _retryController.cancelPending();
+    _updatePlayerState(() {
+      _opening = false;
+      _failure = message;
+    });
+  }
+
+  Future<Media?> _mediaFor(
+    MediaEntry entry,
+    AccountCredentials? credentials,
+  ) async {
+    if (!_app.isM3uAccount) {
+      final uri = _api.streamUrl(credentials!, entry, liveFormat: _liveFormat);
+      return Media(uri.toString(), httpHeaders: _network.mediaHeaders);
+    }
+    final stream = _app.playlistStream(entry);
+    if (stream == null) {
+      throw StateError('The M3U source is unavailable.');
+    }
+    final drm = stream.drm;
+    if (drm != null) return _protectedMedia(stream, drm);
+    // Pipe headers are an exact per-item override. Do not merge the
+    // global User-Agent when a playlist supplies its own headers.
+    return Media(
+      stream.uri.toString(),
+      httpHeaders: stream.headers.isEmpty
+          ? _network.mediaHeaders
+          : stream.headers,
+    );
+  }
+
+  Future<Media?> _protectedMedia(M3uStream stream, M3uDrm drm) async {
+    if (!drm.isSupported) {
+      _showFatalFailure(context.l10n.drmUnsupported);
+      return null;
+    }
+    Map<String, String>? keys;
+    try {
+      keys = await _clearKeys(drm);
+    } on AppException catch (_) {
+      if (mounted) _showFatalFailure(context.l10n.drmLicenseFetchFailed);
+      return null;
+    }
+    if (!mounted) return null;
+    if (keys == null || keys.isEmpty) {
+      _showFatalFailure(context.l10n.drmLicenseFetchFailed);
+      return null;
+    }
+    try {
+      _restream ??= ClearKeyRestream(
+        manifestFetcher: DashManifestFetcher(_network.dio),
+      );
+      final playback = await _restream!.start(
+        source: stream.uri,
+        headers: stream.headers.isEmpty
+            ? _network.mediaHeaders
+            : stream.headers,
+        keys: keys,
+        targetBandwidth: _drmBandwidth,
+      );
+      _drmQualities = playback.qualities;
+      return Media(playback.playbackUrl.toString());
+    } on AppException catch (_) {
+      if (mounted) _showFatalFailure(context.l10n.drmRestreamFailed);
+      return null;
+    }
+  }
+
+  /// Inline ClearKey pairs are used verbatim; a license server is queried
+  /// once per playback attempt and its octet keys are converted to hex.
+  Future<Map<String, String>?> _clearKeys(M3uDrm drm) async {
+    if (drm.keys.isNotEmpty) return drm.keys;
+    final licenseUrl = drm.licenseUrl;
+    if (licenseUrl == null) return null;
+    final client = _licenseClient ??= ClearKeyLicenseClient(_network.dio);
+    return client.fetch(
+      licenseUrl,
+      drm.licenseHeaders.isEmpty
+          ? _network.mediaHeaders
+          : drm.licenseHeaders,
+    );
+  }
+
   Future<void> _open({bool retry = false}) async {
+    // Player tuning must precede the first media open.
+    await _tuned;
     if (!mounted || _nativeDisposed || _sessionRevoked || _sourceUnavailable) {
       return;
     }
@@ -894,30 +1059,26 @@ class _PlayerDialogState extends State<PlayerDialog> {
         }
         if (!mounted || _nativeDisposed) return;
       }
-      final items = _items
-          .map((entry) {
-            if (_app.isM3uAccount) {
-              final stream = _app.playlistStream(entry);
-              if (stream == null) {
-                throw StateError('The M3U source is unavailable.');
-              }
-              // Pipe headers are an exact per-item override. Do not merge the
-              // global User-Agent when a playlist supplies its own headers.
-              return Media(
-                stream.uri.toString(),
-                httpHeaders: stream.headers.isEmpty
-                    ? _network.mediaHeaders
-                    : stream.headers,
-              );
-            }
-            final uri = _api.streamUrl(
-              credentials!,
-              entry,
-              liveFormat: _liveFormat,
-            );
-            return Media(uri.toString(), httpHeaders: _network.mediaHeaders);
-          })
-          .toList(growable: false);
+      // A protected entry needs a decrypting restream that exists only for
+      // the media being played. Queues holding such entries therefore open
+      // as single items and every navigation re-opens through this path.
+      final hasProtectedEntries = _items.any(
+        (entry) => _drmFor(entry) != null,
+      );
+      _singleItemOpen = hasProtectedEntries;
+      if (!hasProtectedEntries) {
+        _drmQualities = null;
+      }
+      final List<Media> items;
+      if (hasProtectedEntries) {
+        final media = await _mediaFor(_currentMedia, credentials);
+        if (!mounted || _nativeDisposed) return;
+        if (media == null) return;
+        items = [media];
+      } else {
+        // Plain entries never fail fatally; the null branch is DRM-only.
+        items = [for (final entry in _items) (await _mediaFor(entry, credentials))!];
+      }
       await _player.setPlaylistMode(PlaylistMode.none);
       if (!mounted || _nativeDisposed) return;
       if (credentials?.linkExpired == true || _sessionRevoked) {
@@ -930,7 +1091,9 @@ class _PlayerDialogState extends State<PlayerDialog> {
         _stopUnavailable();
         return;
       }
-      await _player.open(Playlist(items, index: _currentIndex));
+      await _player.open(
+        Playlist(items, index: _singleItemOpen ? 0 : _currentIndex),
+      );
       if (!mounted || _nativeDisposed) return;
       if (credentials?.linkExpired == true || _sessionRevoked) {
         _revokeSession();
@@ -992,7 +1155,12 @@ class _PlayerDialogState extends State<PlayerDialog> {
       _failure = null;
     });
     try {
-      await _player.jump(index);
+      if (_singleItemOpen) {
+        _pendingManualIndex = null;
+        await _open(retry: true);
+      } else {
+        await _player.jump(index);
+      }
     } catch (_) {
       if (mounted) {
         _showPlaybackFailure(context.l10n.episodeSwitchFailed);
@@ -1018,6 +1186,8 @@ class _PlayerDialogState extends State<PlayerDialog> {
         // The UI is already disposed. Do not emit a widget error or reveal a
         // provider URL from a native player exception.
       }
+      await _restream?.stop();
+      _restream = null;
     }
   }
 
@@ -1128,6 +1298,39 @@ class _PlayerDialogState extends State<PlayerDialog> {
                     padding: const EdgeInsets.all(12),
                     child: Text(
                       _liveFormat.toUpperCase(),
+                      style: const TextStyle(color: Colors.white70),
+                    ),
+                  ),
+                ),
+              // Decrypting restreams expose the provider's rendition list;
+              // picking one reopens the restream with the new target.
+              if (_drmQualities != null &&
+                  _drmQualities!.length > 1 &&
+                  !_sessionRevoked &&
+                  !_sourceUnavailable)
+                PopupMenuButton<int>(
+                  tooltip: context.l10n.playbackQuality,
+                  onSelected: (value) {
+                    final target = value <= 0 ? null : value;
+                    if (target == _drmBandwidth) return;
+                    _drmBandwidth = target;
+                    _retryPlayback(manual: true);
+                  },
+                  itemBuilder: (_) => [
+                    PopupMenuItem(
+                      value: 0,
+                      child: Text(context.l10n.qualityAuto),
+                    ),
+                    for (final quality in _drmQualities!)
+                      PopupMenuItem(
+                        value: quality.bandwidth,
+                        child: Text(_qualityOptionLabel(quality)),
+                      ),
+                  ],
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Text(
+                      _qualityButtonLabel(),
                       style: const TextStyle(color: Colors.white70),
                     ),
                   ),
