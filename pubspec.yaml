@@ -30,6 +30,7 @@ dependencies:
   path_provider: ^2.1.5
   # Matches the Yaru 11 compatibility range (0.6 is a breaking API).
   window_manager: ^0.5.2
+  xml: ^7.1.0
 
 dev_dependencies:
   flutter_test:
