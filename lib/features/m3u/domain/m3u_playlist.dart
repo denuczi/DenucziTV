@@ -1,13 +1,22 @@
 import '../../../core/errors/app_exception.dart';
 import '../../library/domain/media_models.dart';
+import 'm3u_drm.dart';
+import 'm3u_kodi_prop_parser.dart';
 import 'm3u_media_classifier.dart';
 
 /// An HTTP source and its per-item headers. Never persist these values in SQLite.
 final class M3uStream {
-  const M3uStream({required this.uri, required this.headers});
+  const M3uStream({
+    required this.uri,
+    required this.headers,
+    this.drm,
+  });
 
   final Uri uri;
   final Map<String, String> headers;
+
+  /// The content protection declared by the entry, if any.
+  final M3uDrm? drm;
 }
 
 /// An immutable, parsed playlist. Stream URLs remain only in memory.
@@ -83,17 +92,32 @@ final class M3uPlaylistParser {
     String? pendingName;
     var pendingVod = false;
     String? group;
+    // Kodi directives precede their entry's URL and describe only that entry.
+    Map<String, String> pendingProps = const {};
     for (final raw in lines.skip(first + 1)) {
       if (raw.length > maxLineLength) {
         pending = null;
         pendingName = null;
         pendingVod = false;
+        pendingProps = const {};
         continue;
       }
       final line = raw.trim();
       if (line.isEmpty) continue;
       if (line.startsWith('#EXTGRP:')) {
         group = _optional(line.substring('#EXTGRP:'.length));
+        continue;
+      }
+      if (line.startsWith('#KODIPROP:')) {
+        // Collect every directive for the entry that awaits its URL.
+        final property = line.substring('#KODIPROP:'.length);
+        final equals = property.indexOf('=');
+        if (equals <= 0) continue;
+        pendingProps = <String, String>{
+          ...pendingProps,
+          property.substring(0, equals).trim().toLowerCase():
+              property.substring(equals + 1),
+        };
         continue;
       }
       if (line.toUpperCase() == _vodMarker) {
@@ -122,14 +146,16 @@ final class M3uPlaylistParser {
       if (line.startsWith('#')) continue;
       if (pending == null) continue;
       final attributes = pending;
+      final kodiProps = pendingProps;
       pending = null;
+      pendingProps = const {};
       final isVod = pendingVod;
       pendingVod = false;
       final title =
           pendingName ?? _optional(attributes['tvg-name']) ?? 'Untitled';
       pendingName = null;
       try {
-        final source = _parseStream(line, baseUri);
+        final source = _parseStream(line, baseUri, kodiProps);
         // Include per-stream headers in the identity. A URL can legitimately
         // appear twice with different access headers and must remain distinct.
         final sortedHeaders = source.headers.entries.toList()
@@ -138,6 +164,7 @@ final class M3uPlaylistParser {
           [
             source.uri.toString(),
             for (final header in sortedHeaders) '${header.key}:${header.value}',
+            ?source.drm?.identity,
           ].join('\u0000'),
         );
         if (streams.containsKey(id)) continue;
@@ -197,7 +224,11 @@ final class M3uPlaylistParser {
     return -1;
   }
 
-  M3uStream _parseStream(String input, Uri? baseUri) {
+  M3uStream _parseStream(
+    String input,
+    Uri? baseUri, [
+    Map<String, String> kodiProps = const {},
+  ]) {
     final segments = input.split('|');
     final address = segments.first.trim();
     if (_controls.hasMatch(address) || address.length > 8192) {
@@ -249,7 +280,11 @@ final class M3uPlaylistParser {
         headers[normalized] = value;
       }
     }
-    return M3uStream(uri: uri, headers: Map.unmodifiable(headers));
+    return M3uStream(
+      uri: uri,
+      headers: Map.unmodifiable(headers),
+      drm: const M3uKodiPropParser().parse(kodiProps),
+    );
   }
 
   String? _safeLogo(String? logo) {

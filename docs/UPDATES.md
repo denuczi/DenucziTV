@@ -220,6 +220,19 @@ The preview is a separate entry point and is not included in the normal app.
 Manual platform QA should also cover the real browser, native package metadata,
 Windows x64, Debian/Ubuntu x64, and suppression during actual playback/downloads.
 
+## Verification record for 0.6.6
+
+The standalone `v0.6.6` release was published with Windows x64 EXE and Debian
+amd64 DEB assets and matching SHA-256 sidecars. The 0.6.6 source passed
+[desktop CI run <RUN_ID>](https://github.com/denuczi/DenucziTV/actions/runs/<RUN_ID>).
+The Windows installer build passed in
+[run <RUN_ID>](https://github.com/denuczi/DenucziTV/actions/runs/<RUN_ID>).
+The maintainer confirmed the DEB upgraded from 0.6.5 to 0.6.6 on Debian 13 and
+that a live ClearKey DASH channel played with hardware-accelerated decoding
+after pinning Flutter 3.47.9. A separate upgrade was verified on Ubuntu 24.04.
+This verification does not establish a complete Windows manual QA result. The
+Store edition has its own update channel.
+
 ## Verification record for 0.6.5
 
 The standalone `v0.6.5` release was published with Windows x64 EXE and Debian amd64 DEB assets and matching SHA-256 sidecars. The 0.6.5 source passed
@@ -236,6 +249,17 @@ The Windows installer build passed in
 [workflow run 43098917643](https://github.com/denuczi/DenucziTV/actions/runs/43098917643).
 The DEB was installed as an upgrade from 0.6.3 and tested on Debian 13.
 These results do not establish compatibility with every provider or desktop.
+
+## Verification record for 0.6.3
+
+The standalone `v0.6.3` release was published with Windows x64 EXE and Debian
+amd64 DEB assets and matching SHA-256 sidecars. All 364 local Flutter tests
+and 13 Debian packaging checks passed, and the Debian upgrade simulation
+passed on the build system. The Windows installer build passed in
+[workflow run 42649741827](https://github.com/denuczi/DenucziTV/actions/runs/42649741827),
+including formatting, analysis, tests, compilation, Inno Setup packaging and
+artifact upload. The maintainer confirmed that the generated installers work.
+The Store edition has its own update channel.
 
 ## Verification record for 0.6.2
 

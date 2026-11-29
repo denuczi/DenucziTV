@@ -7,6 +7,30 @@ Changes are grouped by application version. Binary availability is listed on
 
 No additional changes recorded.
 
+## [0.6.6](https://github.com/denuczi/DenucziTV/releases/tag/v0.6.6) — Stable
+
+### Added
+
+- ClearKey DRM playback for M3U entries declaring
+  `#KODIPROP:inputstream.adaptive` directives: inline `kid:key` pairs (hex or
+  base64url) and ClearKey license servers with per-request headers. Protected
+  DASH streams are decrypted by a local ffmpeg restream and served on
+  loopback with a session token, keeping the existing player controls and
+  live channel switching.
+- Clear failure messages for channels whose protection cannot be played on
+  desktop (Widevine/PlayReady have no content decryption module) and for
+  license or decoder failures.
+- Quality selection for protected DASH channels: the player header lists the
+  renditions the provider publishes (Auto/1080p/720p/…) and switching
+  restarts the decrypting restream. Manifests are fetched in Dart following
+  redirects with the entry credentials and rewritten with absolute addresses,
+  which also fixes providers that redirect to signed CDN URLs.
+
+### Changed
+
+- DRM metadata participates in the entry identity, so the same URL protected
+  with different keys remains a distinct channel.
+
 ## [0.6.5](https://github.com/denuczi/DenucziTV/releases/tag/v0.6.5) — Stable
 
 ### Added
