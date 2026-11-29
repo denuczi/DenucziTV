@@ -144,6 +144,10 @@ def main():
         control.mkdir(parents=True)
         app = stage / "usr/lib" / PACKAGE
         shutil.copytree(bundle, app, symlinks=True)
+        # ClearKey DRM playback relies on the distribution's ffmpeg package,
+        # declared in Depends below. Bundling a prebuilt ffmpeg would pin the
+        # glibc requirement to the build machine's version and prevent
+        # installation on older LTS distributions.
         binaries = elf_files(app)
         for path in binaries:
             old = re.findall(r"\((?:RUNPATH|RPATH)\).*?\[(.*?)\]", dynamic(path))
@@ -198,6 +202,9 @@ def main():
               "Credentials require an active desktop Secret Service, such as GNOME Keyring\n"
               "or a configured KWallet Secret Service implementation.\n"
               "No channels, playlists, or subscriptions are included.\n"
+              "ClearKey DRM playback uses the distribution's ffmpeg package; ffmpeg 4.0 or\n"
+              "newer is required (all supported Debian and Ubuntu releases ship a compatible\n"
+              "version with the DASH cenc_decryption_key option).\n"
               "This package targets the native libraries of the distribution used to build it.\n")
         notices = gzip.decompress((app / "data/flutter_assets/NOTICES.Z").read_bytes())
         (doc / "third-party-notices.gz").write_bytes(gzip.compress(notices, mtime=0))
@@ -220,6 +227,12 @@ def main():
         depends = dep_lines[0].partition("=")[2]
         if not re.search(r"\blibmpv\d+\b", depends):
             raise ValueError("The dependency scan did not detect libmpv; review the playback bundle.")
+        # ClearKey restreaming spawns ffmpeg. Every supported Debian (12+) and
+        # Ubuntu (22.04+) release ships an ffmpeg build with the DASH
+        # cenc_decryption_key option, so declaring it here avoids bundling a
+        # prebuilt binary and the glibc pin that would come with it.
+        if not re.search(r"(?:^|, )ffmpeg(?: |,|$)", depends):
+            depends = depends + ", ffmpeg"
         size = sum(p.lstat().st_size for p in stage.rglob("*") if p.is_file())
         write(control / "control", f"Package: {PACKAGE}\nVersion: {deb_version}\n"
               f"Section: video\nPriority: optional\nArchitecture: {arch}\n"

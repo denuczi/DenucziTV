@@ -7,13 +7,13 @@ published. A separate 0.6.4 submission was previously prepared; its final
 public distribution status must be verified in Partner Center.
 
 The standalone GitHub Release
-[`v0.6.5`](https://github.com/denuczi/DenucziTV/releases/tag/v0.6.5)
+[`v0.6.6`](https://github.com/denuczi/DenucziTV/releases/tag/v0.6.6)
 is already available, but publishing an EXE or DEB does not update Microsoft Store.
 
-## Preparing the Microsoft Store 0.6.5 update
+## Preparing the Microsoft Store 0.6.6 update
 
-The next Store submission uses application version `0.6.5+1` and MSIX version
-`1.6.5.0`, which is higher than both `1.6.3.0` and `1.6.4.0`. Confirm the
+The next Store submission uses application version `0.6.6+1` and MSIX version
+`1.6.6.0`, which is higher than `1.6.5.0`. Confirm the
 current published package and any pending submissions in Partner Center before
 starting an update. Do not create a new product or replace the existing app
 identity.
@@ -23,15 +23,15 @@ identity.
 | Store Product ID | `9P25PQPHWDVR` |
 | Identity Name | `IgnacioSanguina.DenucziTV` |
 | Publisher | `CN=055E0D46-1999-438C-9CDB-4069928369ED` |
-| Package version | `1.6.5.0` |
+| Package version | `1.6.6.0` |
 | Architecture | `x64` |
 | Languages | `en-US,es-ES` |
 | Capability | `runFullTrust` |
 | Store build define | `DENUCZI_STORE_BUILD=true` |
-| Store package | `DenucziTV-0.6.5-x64-store.msix` (unsigned) |
-| QA package | `DenucziTV-0.6.5-x64-qa.msix` (test-signed) |
+| Store package | `DenucziTV-0.6.6-x64-store.msix` (unsigned) |
+| QA package | `DenucziTV-0.6.6-x64-qa.msix` (test-signed) |
 
-Keep the existing tag `v0.6.5` immutable. Commit MSIX preparation changes on
+Keep the existing tag `v0.6.6` immutable. Commit MSIX preparation changes on
 `main` separately from the standalone release. The Store workflow accepts an
 exact source commit SHA and checks out that revision **once** for source code,
 packaging script, tests, and configuration. No secrets or write permission are
@@ -54,7 +54,7 @@ After reviewing and committing the MSIX changes to `main`, resolve the full
 `SOURCE_SHA` with that value:
 
 ```bash
-gh workflow run microsoft-store.yml --repo denuczi/DenucziTV --ref main -f source_ref=SOURCE_SHA -f confirm_public_version=0.6.5
+gh workflow run microsoft-store.yml --repo denuczi/DenucziTV --ref main -f source_ref=SOURCE_SHA -f confirm_public_version=0.6.6
 gh run list --repo denuczi/DenucziTV --workflow microsoft-store.yml --limit 5
 gh run watch RUN_ID --repo denuczi/DenucziTV --exit-status
 ```
@@ -72,16 +72,15 @@ Its public `.cer` certificate may be temporarily imported into
 `LocalMachine\TrustedPeople` for verification and installation. The certificate
 is self-signed and must not be treated as a production certificate, and no
 private key is exported. Avoid changing trust or uninstalling packages from a
-production Store user profile. Test startup, package identity, upgrade behavior,
-M3U import/reproduction including pipe headers, Xtream/Protected Single Link,
-account data retention, and Store-managed updates. Remove only the temporary
-certificate after the QA session.
+production Store user profile. Test startup, package identity, upgrade behavior, M3U import/reproduction including pipe headers, ClearKey DASH channel playback (verifies the bundled ffmpeg restream inside the MSIX sandbox), 
+Xtream/Protected Single Link, account data retention, and Store-managed updates. 
+Remove only the temporary certificate after the QA session.
 
 In the **existing** app in Partner Center, open the Product release section,
 select **Start update**, and upload **only** the **unsigned**
-`DenucziTV-0.6.5-x64-store.msix` under Packages. The QA MSIX and `.cer` are
+`DenucziTV-0.6.6-x64-store.msix` under Packages. The QA MSIX and `.cer` are
 never uploaded. Review store listing notes (EN/ES), privacy link, capabilities,
-and certification notes, then submit for certification. Do not claim that 0.6.5
+and certification notes, then submit for certification. Do not claim that 0.6.6
 is available from Microsoft Store until the submission is approved and published.
 
 The Microsoft Store may retain existing MSIX application data across package

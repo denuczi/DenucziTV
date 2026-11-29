@@ -42,6 +42,24 @@ foreach ($name in @('denuczi_tv.exe', 'flutter_windows.dll', 'libmpv-2.dll', 'da
         throw "The release bundle is incomplete: missing $name."
     }
 }
+# The ClearKey restream needs a pinned LGPL ffmpeg build next to the app.
+$ffmpegSource = Join-Path $root 'packaging\bin\ffmpeg.exe'
+$ffmpegTarget = Join-Path $bundle 'ffmpeg.exe'
+if (Test-Path -LiteralPath $ffmpegSource -PathType Leaf) {
+    $pinnedHashPath = Join-Path $root 'packaging\bin\ffmpeg.exe.sha256'
+    if (Test-Path -LiteralPath $pinnedHashPath -PathType Leaf) {
+        $expectedHash = (Get-Content -LiteralPath $pinnedHashPath | Select-Object -First 1) -replace '\s.*$', ''
+        $actualHash = (Get-FileHash -LiteralPath $ffmpegSource -Algorithm SHA256).Hash.ToLowerInvariant()
+        if ($actualHash -cne $expectedHash) {
+            throw 'packaging\bin\ffmpeg.exe does not match its pinned SHA256; refresh the binary and the hash together.'
+        }
+    }
+    Copy-Item -LiteralPath $ffmpegSource -Destination $ffmpegTarget -Force
+}
+if (-not (Test-Path -LiteralPath $ffmpegTarget -PathType Leaf)) {
+    throw 'The release bundle is missing the DRM decoder runtime. Provide packaging\bin\ffmpeg.exe (see packaging/bin/README.md).'
+}
+
 if (Test-Path -LiteralPath (Join-Path $bundle 'dartjni.dll')) {
     throw 'The bundle contains an unused JNI runtime. Rebuild with the Windows toolchain policy.'
 }

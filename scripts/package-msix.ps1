@@ -2,7 +2,7 @@
 param(
     [Parameter(Mandatory = $true)]
     [string]$ProjectRoot,
-    [string]$ExpectedPublicVersion = '0.6.5',
+    [string]$ExpectedPublicVersion = '0.6.6',
     [int]$ExpectedBuildNumber = 1,
     [string]$ExpectedSourceCommit = ''
 )
@@ -27,10 +27,10 @@ $identityName = 'IgnacioSanguina.DenucziTV'
 $publisher = 'CN=055E0D46-1999-438C-9CDB-4069928369ED'
 $publisherDisplayName = 'Ignacio Sanguina'
 $displayName = 'DenucziTV'
-$packageVersion = '1.6.5.0'
+$packageVersion = '1.6.6.0'
 $architecture = 'x64'
 $expectedOutputPath = 'build/store_msix'
-$expectedOutputName = 'DenucziTV-0.6.5-x64'
+$expectedOutputName = 'DenucziTV-0.6.6-x64'
 $storeBuildDefine = 'DENUCZI_STORE_BUILD=true'
 $storeName = "$expectedOutputName-store"
 $qaName = "$expectedOutputName-qa"
@@ -537,6 +537,7 @@ function Assert-MsixPackage {
         'denuczi_tv.exe',
         'flutter_windows.dll',
         'libmpv-2.dll',
+        'ffmpeg.exe',
         'data/app.so',
         'data/icudtl.dat',
         'resources.pri',
@@ -1011,6 +1012,14 @@ try {
         if (-not (Test-Path -LiteralPath (Join-Path $bundle $name) -PathType Leaf)) {
             throw "The release bundle is incomplete: missing $name."
         }
+    }
+    $ffmpegSource = Join-Path $root 'packaging\bin\ffmpeg.exe'
+    $ffmpegTarget = Join-Path $bundle 'ffmpeg.exe'
+    if (-not (Test-Path -LiteralPath $ffmpegTarget -PathType Leaf)) {
+        if (-not (Test-Path -LiteralPath $ffmpegSource -PathType Leaf)) {
+            throw 'The release bundle is missing the DRM decoder runtime. Provide packaging\bin\ffmpeg.exe (see packaging/bin/README.md).'
+        }
+        Copy-Item -LiteralPath $ffmpegSource -Destination $ffmpegTarget -Force
     }
     Get-ChildItem -LiteralPath $bundle -Recurse -File -Filter '*.pdb' | Remove-Item -Force
     Assert-BundlePolicy -Bundle $bundle

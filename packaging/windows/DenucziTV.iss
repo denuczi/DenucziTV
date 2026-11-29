@@ -20,6 +20,9 @@
 #if !FileExists(BundleDir + "\libmpv-2.dll")
   #error The media playback runtime is missing.
 #endif
+#if !FileExists(BundleDir + "\ffmpeg.exe")
+  #error The DRM decoder runtime (ffmpeg.exe) is missing from the bundle.
+#endif
 #if !FileExists(BundleDir + "\data\app.so")
   #error The release AOT application is missing.
 #endif
