@@ -2,8 +2,9 @@
 param(
     [Parameter(Mandatory = $true)]
     [string]$ProjectRoot,
-    [Parameter(Mandatory = $true)]
-    [string]$ExpectedTag,
+    [string]$ExpectedTag = '',
+    # Release packaging must pass -ExpectedTag. Test builds opt in explicitly.
+    [switch]$AllowUntaggedBuild,
     [Parameter(Mandatory = $true)]
     [string]$InnoCompiler,
     [string]$OutputDirectory = 'dist'
@@ -14,6 +15,30 @@ $ErrorActionPreference = 'Stop'
 
 if ([Environment]::OSVersion.Platform -ne [PlatformID]::Win32NT) {
     throw 'Windows packaging must run on a Windows host.'
+}
+
+function Assert-PeX64 {
+    param([string]$Path)
+
+    $stream = [IO.File]::OpenRead($Path)
+    $reader = [IO.BinaryReader]::new($stream)
+    try {
+        if ($reader.ReadUInt16() -ne 0x5A4D) {
+            throw "Invalid Windows executable header: $Path"
+        }
+        $stream.Position = 0x3C
+        $peOffset = $reader.ReadInt32()
+        if ($peOffset -lt 0 -or $peOffset -gt ($stream.Length - 6)) {
+            throw "Invalid PE header offset: $Path"
+        }
+        $stream.Position = $peOffset
+        if ($reader.ReadUInt32() -ne 0x00004550 -or $reader.ReadUInt16() -ne 0x8664) {
+            throw "Not a Windows x64 PE image: $Path"
+        }
+    } finally {
+        $reader.Dispose()
+        $stream.Dispose()
+    }
 }
 
 $root = (Resolve-Path -LiteralPath $ProjectRoot).Path
@@ -27,37 +52,115 @@ if ($versionLine -notmatch '^version:\s*((?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(
 }
 $version = $Matches[1]
 $buildNumber = $Matches[2]
-if ($ExpectedTag -cne "v$version") {
-    throw 'The requested release tag does not match pubspec.yaml.'
-}
-$sourceTag = & git -C $root describe --tags --exact-match
-if ($LASTEXITCODE -ne 0 -or $sourceTag -cne $ExpectedTag) {
-    throw 'Application source must be checked out at the requested release tag.'
+if ($AllowUntaggedBuild) {
+    if ($ExpectedTag) {
+        throw 'Do not combine -ExpectedTag with -AllowUntaggedBuild.'
+    }
+    # Manual test builds may come from a branch or an untagged commit. Record
+    # the tag only when the commit happens to carry one.
+    $sourceTag = & git -C $root describe --tags --exact-match 2>$null
+    if ($LASTEXITCODE -ne 0 -or -not $sourceTag) { $sourceTag = $null }
+} else {
+    if (-not $ExpectedTag) {
+        throw 'Release builds require -ExpectedTag; use -AllowUntaggedBuild only for manual test installers.'
+    }
+    if ($ExpectedTag -cne "v$version") {
+        throw 'The requested release tag does not match pubspec.yaml.'
+    }
+    $sourceTag = & git -C $root describe --tags --exact-match
+    if ($LASTEXITCODE -ne 0 -or $sourceTag -cne $ExpectedTag) {
+        throw 'Application source must be checked out at the requested release tag.'
+    }
 }
 $sourceCommit = & git -C $root rev-parse HEAD
-if ($LASTEXITCODE -ne 0) { throw 'Could not determine the application source commit.' }
+if ($LASTEXITCODE -ne 0 -or $sourceCommit -notmatch '^[0-9a-f]{40}$') {
+    throw 'Could not determine the application source commit.'
+}
 
 foreach ($name in @('denuczi_tv.exe', 'flutter_windows.dll', 'libmpv-2.dll', 'data\app.so', 'data\icudtl.dat')) {
     if (-not (Test-Path -LiteralPath (Join-Path $bundle $name) -PathType Leaf)) {
         throw "The release bundle is incomplete: missing $name."
     }
 }
-# The ClearKey restream needs a pinned LGPL ffmpeg build next to the app.
-$ffmpegSource = Join-Path $root 'packaging\bin\ffmpeg.exe'
-$ffmpegTarget = Join-Path $bundle 'ffmpeg.exe'
-if (Test-Path -LiteralPath $ffmpegSource -PathType Leaf) {
-    $pinnedHashPath = Join-Path $root 'packaging\bin\ffmpeg.exe.sha256'
-    if (Test-Path -LiteralPath $pinnedHashPath -PathType Leaf) {
-        $expectedHash = (Get-Content -LiteralPath $pinnedHashPath | Select-Object -First 1) -replace '\s.*$', ''
-        $actualHash = (Get-FileHash -LiteralPath $ffmpegSource -Algorithm SHA256).Hash.ToLowerInvariant()
-        if ($actualHash -cne $expectedHash) {
-            throw 'packaging\bin\ffmpeg.exe does not match its pinned SHA256; refresh the binary and the hash together.'
-        }
+# The ClearKey restream needs the pinned LGPL ffmpeg runtime next to the app.
+# Both the executable pin and the full runtime manifest are mandatory: a
+# missing or modified file must fail before an installer is produced.
+$ffmpegDirectory = Join-Path $root 'packaging\bin'
+$ffmpegEntry = Join-Path $ffmpegDirectory 'ffmpeg.exe'
+$ffmpegHashPath = Join-Path $ffmpegDirectory 'ffmpeg.exe.sha256'
+$ffmpegRuntimeManifest = Join-Path $ffmpegDirectory 'ffmpeg-runtime.sha256'
+foreach ($required in @($ffmpegEntry, $ffmpegHashPath, $ffmpegRuntimeManifest)) {
+    if (-not (Test-Path -LiteralPath $required -PathType Leaf)) {
+        throw "The pinned DRM decoder runtime is incomplete: missing $([IO.Path]::GetFileName($required))."
     }
-    Copy-Item -LiteralPath $ffmpegSource -Destination $ffmpegTarget -Force
 }
-if (-not (Test-Path -LiteralPath $ffmpegTarget -PathType Leaf)) {
-    throw 'The release bundle is missing the DRM decoder runtime. Provide packaging\bin\ffmpeg.exe (see packaging/bin/README.md).'
+$ffmpegPinLine = Get-Content -LiteralPath $ffmpegHashPath | Select-Object -First 1
+if ($ffmpegPinLine -notmatch '^([0-9a-fA-F]{64})(?:\s+\*?ffmpeg\.exe)?\s*$') {
+    throw 'packaging\bin\ffmpeg.exe.sha256 is not a valid SHA-256 pin for ffmpeg.exe.'
+}
+$ffmpegHash = $Matches[1].ToLowerInvariant()
+$actualFfmpegHash = (Get-FileHash -LiteralPath $ffmpegEntry -Algorithm SHA256).Hash.ToLowerInvariant()
+if ($actualFfmpegHash -cne $ffmpegHash) {
+    throw 'packaging\bin\ffmpeg.exe does not match its pinned SHA256; refresh the binary and the hash together.'
+}
+Assert-PeX64 -Path $ffmpegEntry
+
+# The manifest pins every DLL the shared LGPL runtime loads, plus its license.
+$ffmpegRuntime = [ordered]@{}
+foreach ($line in (Get-Content -LiteralPath $ffmpegRuntimeManifest)) {
+    if ($line -notmatch '^([0-9a-fA-F]{64})\s+\*?([^\\/]+\.(?:exe|dll|txt))$') {
+        throw 'packaging\bin\ffmpeg-runtime.sha256 contains an invalid entry.'
+    }
+    $expectedHash = $Matches[1].ToLowerInvariant()
+    $name = $Matches[2]
+    if ($ffmpegRuntime.Contains($name)) {
+        throw "packaging\bin\ffmpeg-runtime.sha256 lists $name more than once."
+    }
+    $sourcePath = Join-Path $ffmpegDirectory $name
+    if (-not (Test-Path -LiteralPath $sourcePath -PathType Leaf)) {
+        throw "The pinned ffmpeg runtime is missing $name."
+    }
+    $actualHash = (Get-FileHash -LiteralPath $sourcePath -Algorithm SHA256).Hash.ToLowerInvariant()
+    if ($actualHash -cne $expectedHash) {
+        throw "packaging\bin\$name does not match ffmpeg-runtime.sha256."
+    }
+    $ffmpegRuntime[$name] = $actualHash
+}
+if (-not $ffmpegRuntime.Contains('ffmpeg.exe')) {
+    throw 'packaging\bin\ffmpeg-runtime.sha256 must pin ffmpeg.exe.'
+}
+if ($ffmpegRuntime['ffmpeg.exe'] -cne $ffmpegHash) {
+    throw 'The ffmpeg runtime manifest and ffmpeg.exe.sha256 disagree.'
+}
+foreach ($name in $ffmpegRuntime.Keys) {
+    $targetPath = Join-Path $bundle $name
+    Copy-Item -LiteralPath (Join-Path $ffmpegDirectory $name) -Destination $targetPath -Force
+    $deployedHash = (Get-FileHash -LiteralPath $targetPath -Algorithm SHA256).Hash.ToLowerInvariant()
+    if ($deployedHash -cne $ffmpegRuntime[$name]) {
+        throw "The release bundle has a corrupt copy of $name."
+    }
+}
+
+# The installers must carry the FFmpeg and third-party notices with the
+# binaries, not only the LGPL text at the application root.
+$licenseSource = Join-Path $root 'packaging\ffmpeg-source\LICENSES'
+$licenseTarget = Join-Path $bundle 'licenses\ffmpeg'
+if (-not (Test-Path -LiteralPath $licenseSource -PathType Container)) {
+    throw 'The FFmpeg license tree is missing from packaging\ffmpeg-source\LICENSES.'
+}
+New-Item -ItemType Directory -Force -Path $licenseTarget | Out-Null
+Copy-Item -Path (Join-Path $licenseSource '*') -Destination $licenseTarget -Recurse -Force
+foreach ($name in @(
+    'ffmpeg-LICENSE.txt',
+    'ffmpeg-NOTICE.txt',
+    'ffmpeg-THIRD-PARTY-NOTICES.txt',
+    'licenses\ffmpeg\FFmpeg\COPYING.LGPLv3',
+    'licenses\ffmpeg\BtbN\LICENSE',
+    'licenses\ffmpeg\third-party\dav1d\COPYING'
+)) {
+    if (-not (Test-Path -LiteralPath (Join-Path $bundle $name) -PathType Leaf)) {
+        throw "The release bundle is missing the FFmpeg notice or license: $name."
+    }
 }
 
 if (Test-Path -LiteralPath (Join-Path $bundle 'dartjni.dll')) {
@@ -71,23 +174,7 @@ if ($actualVersion -ne "$version.$buildNumber") {
 }
 
 # Validate the PE machine before naming the output as an x64 installer.
-$stream = [IO.File]::OpenRead($exe.FullName)
-$reader = [IO.BinaryReader]::new($stream)
-try {
-    if ($reader.ReadUInt16() -ne 0x5A4D) { throw 'Invalid Windows executable header.' }
-    $stream.Position = 0x3C
-    $peOffset = $reader.ReadInt32()
-    if ($peOffset -lt 0 -or $peOffset -gt ($stream.Length - 6)) {
-        throw 'Invalid PE header offset.'
-    }
-    $stream.Position = $peOffset
-    if ($reader.ReadUInt32() -ne 0x00004550 -or $reader.ReadUInt16() -ne 0x8664) {
-        throw 'The application executable must be a Windows x64 PE image.'
-    }
-} finally {
-    $reader.Dispose()
-    $stream.Dispose()
-}
+Assert-PeX64 -Path $exe.FullName
 
 # Copy the matching official release CRT, not libraries from System32 or Debug.
 $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"

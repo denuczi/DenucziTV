@@ -2,9 +2,10 @@ import 'dart:io';
 
 import '../../../core/errors/app_exception.dart';
 
-/// Locates the ffmpeg executable that decrypts DRM streams. The binary
-/// shipped with the application is preferred; on Linux the system PATH is a
-/// fallback so users of distribution builds can rely on their own ffmpeg.
+/// Locates the ffmpeg executable that decrypts DRM streams. An explicitly
+/// configured runtime takes precedence, then the binary shipped with the
+/// application. On Linux the system PATH is a fallback so users of distribution
+/// builds can rely on their own ffmpeg.
 final class FfmpegLocator {
   FfmpegLocator({
     Map<String, String>? environment,
@@ -14,6 +15,7 @@ final class FfmpegLocator {
        _exists = exists ?? _defaultExists;
 
   static const _windowsExecutable = 'ffmpeg.exe';
+  static const _overrideVariable = 'DENUCZI_FFMPEG';
 
   final Map<String, String> _environment;
   final String? _executableDirectory;
@@ -21,11 +23,26 @@ final class FfmpegLocator {
 
   /// Returns a usable executable path or throws an [AppException].
   String locate() {
+    final configured = _configuredPath();
+    if (configured != null) {
+      if (_exists(configured)) return configured;
+      throw const AppException(
+        'The configured media decoder runtime was not found.',
+      );
+    }
     final bundled = _bundledPath();
     if (bundled != null && _exists(bundled)) return bundled;
     final onPath = _pathSearch();
     if (onPath != null) return onPath;
     throw const AppException('The media decoder runtime is missing.');
+  }
+
+  /// Returns an explicitly configured executable, if any. This lets users of
+  /// read-only packages (such as MSIX) point at a compatible runtime with its
+  /// own shared libraries.
+  String? _configuredPath() {
+    final configured = _environment[_overrideVariable]?.trim();
+    return configured == null || configured.isEmpty ? null : configured;
   }
 
   String? _bundledPath() {

@@ -23,6 +23,12 @@
 #if !FileExists(BundleDir + "\ffmpeg.exe")
   #error The DRM decoder runtime (ffmpeg.exe) is missing from the bundle.
 #endif
+#if !FileExists(BundleDir + "\ffmpeg-LICENSE.txt") || !FileExists(BundleDir + "\ffmpeg-NOTICE.txt") || !FileExists(BundleDir + "\ffmpeg-THIRD-PARTY-NOTICES.txt")
+  #error The FFmpeg license and source-offer notices are missing from the bundle.
+#endif
+#if !FileExists(BundleDir + "\licenses\ffmpeg\FFmpeg\COPYING.LGPLv3") || !FileExists(BundleDir + "\licenses\ffmpeg\third-party\dav1d\COPYING")
+  #error The full FFmpeg third-party license texts are missing from the bundle.
+#endif
 #if !FileExists(BundleDir + "\data\app.so")
   #error The release AOT application is missing.
 #endif

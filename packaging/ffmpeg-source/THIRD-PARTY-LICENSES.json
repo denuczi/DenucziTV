@@ -1,0 +1,726 @@
+[
+  {
+    "name": "AMF",
+    "spdx": "MIT",
+    "repo": "https://github.com/GPUOpen-LibrariesAndSDKs/AMF.git",
+    "commit": "57ee0cfb0e1a08d9041f77435653794c1b012be0",
+    "licenseDir": "AMF",
+    "licenseFiles": [
+      "LICENSE.txt"
+    ],
+    "status": "included"
+  },
+  {
+    "name": "aribb24",
+    "spdx": "LGPL-2.1-or-later",
+    "repo": "https://github.com/nkoriyama/aribb24.git",
+    "commit": "5e9be272f96e00f15a2f3c5f8ba7e124862aec38",
+    "licenseDir": "aribb24",
+    "licenseFiles": [
+      "COPYING"
+    ],
+    "status": "included"
+  },
+  {
+    "name": "Chromaprint",
+    "spdx": "LGPL-2.1-or-later",
+    "repo": "https://github.com/acoustid/chromaprint.git",
+    "commit": "3b38c100022bdfb49be7797c4828a476f1621d55",
+    "licenseDir": "Chromaprint",
+    "licenseFiles": [
+      "LICENSE.md"
+    ],
+    "status": "included"
+  },
+  {
+    "name": "dav1d",
+    "spdx": "BSD-2-Clause",
+    "repo": "https://code.videolan.org/videolan/dav1d.git",
+    "commit": "6c7bee685677fd997a431302be4fea8ea4017606",
+    "licenseDir": "dav1d",
+    "licenseFiles": [
+      "COPYING"
+    ],
+    "status": "included"
+  },
+  {
+    "name": "fontconfig",
+    "spdx": "HPND",
+    "repo": "https://gitlab.freedesktop.org/fontconfig/fontconfig.git",
+    "commit": "bb21be622280981392c0335fc22202fbba46d247",
+    "licenseDir": "fontconfig",
+    "licenseFiles": [
+      "COPYING"
+    ],
+    "status": "included"
+  },
+  {
+    "name": "FreeType",
+    "spdx": "FTL OR GPL-2.0-or-later",
+    "repo": "https://gitlab.freedesktop.org/freetype/freetype.git",
+    "commit": "dbb00e529e69a2be629a9ef98498e4f9b188aab1",
+    "licenseDir": "FreeType",
+    "licenseFiles": [
+      "FTL.TXT",
+      "GPLv2.TXT",
+      "LICENSE.TXT"
+    ],
+    "status": "included"
+  },
+  {
+    "name": "game-music-emu",
+    "spdx": "LGPL-2.1-or-later",
+    "repo": "https://github.com/libgme/game-music-emu.git",
+    "commit": "8238afd9503a59ffcec0e2685584d5ce819ad7c6",
+    "licenseDir": "game-music-emu",
+    "licenseFiles": [
+      "license.gpl2.txt",
+      "license.txt"
+    ],
+    "status": "included"
+  },
+  {
+    "name": "GMP",
+    "spdx": "LGPL-3.0-or-later OR GPL-2.0-or-later",
+    "repo": "https://github.com/BtbN/gmplib.git",
+    "commit": "f9095918ead819c0a2340232891b5acac24b8085",
+    "licenseDir": "GMP",
+    "licenseFiles": [
+      "COPYING.LESSERv3",
+      "COPYINGv3"
+    ],
+    "status": "included"
+  },
+  {
+    "name": "GNU FriBidi",
+    "spdx": "LGPL-2.1-or-later",
+    "repo": "https://github.com/fribidi/fribidi.git",
+    "commit": "15393e4937aa95bcf865d92143735746aeb654fa",
+    "licenseDir": "GNU-FriBidi",
+    "licenseFiles": [
+      "COPYING"
+    ],
+    "status": "included"
+  },
+  {
+    "name": "GNU libiconv",
+    "spdx": "LGPL-2.1-or-later",
+    "repo": "https://git.savannah.gnu.org/git/libiconv.git",
+    "commit": "baaba39736e3b498e1597bf0e5e899b1f753fb01",
+    "licenseDir": "GNU-libiconv",
+    "licenseFiles": [
+      "COPYING"
+    ],
+    "status": "included"
+  },
+  {
+    "name": "HarfBuzz",
+    "spdx": "MIT",
+    "repo": "https://github.com/harfbuzz/harfbuzz.git",
+    "commit": "8f1a4e0634a35182e5dd04401edcf57acf5eb12e",
+    "licenseDir": "HarfBuzz",
+    "licenseFiles": [
+      "COPYING"
+    ],
+    "status": "included"
+  },
+  {
+    "name": "Kvazaar",
+    "spdx": "LGPL-2.1-or-later",
+    "repo": "https://github.com/ultravideo/kvazaar.git",
+    "commit": "ec7562da7f5971f9fa3f984db358371e74bf3c7d",
+    "licenseDir": "Kvazaar",
+    "licenseFiles": [
+      "LICENSE"
+    ],
+    "status": "included"
+  },
+  {
+    "name": "LAME",
+    "spdx": "LGPL-2.0-or-later",
+    "repo": "https://svn.code.sf.net/p/lame/svn/trunk/lame",
+    "commit": "7153",
+    "licenseDir": "LAME",
+    "licenseFiles": [
+      "COPYING",
+      "LICENSE"
+    ],
+    "status": "included"
+  },
+  {
+    "name": "LCEVCdec",
+    "spdx": "BSD-3-Clause",
+    "repo": "https://github.com/v-novaltd/LCEVCdec.git",
+    "commit": "e295d8438ba554bc541fb269baa9cbd567b626a8",
+    "licenseDir": "LCEVCdec",
+    "licenseFiles": [
+      "COPYING",
+      "LICENSE.md"
+    ],
+    "status": "included"
+  },
+  {
+    "name": "libaom",
+    "spdx": "BSD-2-Clause",
+    "repo": "https://aomedia.googlesource.com/aom",
+    "commit": "aac27b8f291ed449fac576bcce0ad0ca189be851",
+    "licenseDir": "libaom",
+    "licenseFiles": [
+      "LICENSE"
+    ],
+    "status": "included"
+  },
+  {
+    "name": "libaribcaption",
+    "spdx": "MIT",
+    "repo": "https://github.com/xqq/libaribcaption.git",
+    "commit": "d59c9d6403645dd7e8098b02b887a6723b15259b",
+    "licenseDir": "libaribcaption",
+    "licenseFiles": [
+      "LICENSE"
+    ],
+    "status": "included"
+  },
+  {
+    "name": "libass",
+    "spdx": "ISC",
+    "repo": "https://github.com/libass/libass.git",
+    "commit": "21b5a54fceff49c126c201d4b51c6445287a5072",
+    "licenseDir": "libass",
+    "licenseFiles": [
+      "COPYING"
+    ],
+    "status": "included"
+  },
+  {
+    "name": "libbluray",
+    "spdx": "LGPL-2.1-or-later",
+    "repo": "https://code.videolan.org/videolan/libbluray.git",
+    "commit": "4613535451af402c6d72665e8cd88be1b29c9158",
+    "licenseDir": "libbluray",
+    "licenseFiles": [
+      "COPYING"
+    ],
+    "status": "included"
+  },
+  {
+    "name": "libjxl",
+    "spdx": "BSD-3-Clause",
+    "repo": "https://github.com/libjxl/libjxl.git",
+    "commit": "a14f4e0ff32c07cbd19eae144c850e8bbfee2261",
+    "licenseDir": "libjxl",
+    "licenseFiles": [
+      "LICENSE"
+    ],
+    "status": "included"
+  },
+  {
+    "name": "libplacebo",
+    "spdx": "LGPL-2.1-or-later",
+    "repo": "https://code.videolan.org/videolan/libplacebo.git",
+    "commit": "e608e5b799b6515af2689fddbbed66ffae7b724c",
+    "licenseDir": "libplacebo",
+    "licenseFiles": [
+      "LICENSE"
+    ],
+    "status": "included"
+  },
+  {
+    "name": "librist",
+    "spdx": "BSD-2-Clause",
+    "repo": "https://code.videolan.org/rist/librist.git",
+    "commit": "a911bee8904d88beb1ccd3349ff9a3de1cadc1a6",
+    "licenseDir": "librist",
+    "licenseFiles": [
+      "COPYING"
+    ],
+    "status": "included"
+  },
+  {
+    "name": "librsvg",
+    "spdx": "LGPL-2.1-or-later",
+    "repo": "https://github.com/GNOME/librsvg.git",
+    "commit": "a6ab2529560de5e17551a9ca3ed9e8a9b9bc9a2e",
+    "licenseDir": "librsvg",
+    "licenseFiles": [
+      "COPYING.LIB"
+    ],
+    "status": "included"
+  },
+  {
+    "name": "libssh",
+    "spdx": "LGPL-2.1-or-later",
+    "repo": "https://gitlab.com/libssh/libssh-mirror.git",
+    "commit": "5138d46fd3b844d525b05938bf55a6d0d924c8d2",
+    "licenseDir": "libssh",
+    "licenseFiles": [
+      "COPYING"
+    ],
+    "status": "included"
+  },
+  {
+    "name": "libtheora",
+    "spdx": "BSD-3-Clause",
+    "repo": "https://github.com/xiph/theora.git",
+    "commit": "28fd5ec77f0ad0e07a371cef1047828116f6bd8a",
+    "licenseDir": "libtheora",
+    "licenseFiles": [
+      "COPYING",
+      "LICENSE"
+    ],
+    "status": "included"
+  },
+  {
+    "name": "libva",
+    "spdx": "MIT",
+    "repo": "https://github.com/intel/libva.git",
+    "commit": "f052e984e0c8bf10784198cc311b23c567b1367f",
+    "licenseDir": "libva",
+    "licenseFiles": [
+      "COPYING"
+    ],
+    "status": "included"
+  },
+  {
+    "name": "libvmaf",
+    "spdx": "BSD-2-Clause-Patent",
+    "repo": "https://github.com/Netflix/vmaf.git",
+    "commit": "cf677baaa039723876fff8c2677164f25102e684",
+    "licenseDir": "libvmaf",
+    "licenseFiles": [
+      "LICENSE"
+    ],
+    "status": "included"
+  },
+  {
+    "name": "libvorbis",
+    "spdx": "BSD-3-Clause",
+    "repo": "https://github.com/xiph/vorbis.git",
+    "commit": "1b75110b5a2754ba1931d82dd83cb822b266a21d",
+    "licenseDir": "libvorbis",
+    "licenseFiles": [
+      "COPYING"
+    ],
+    "status": "included"
+  },
+  {
+    "name": "libvpx",
+    "spdx": "BSD-3-Clause",
+    "repo": "https://chromium.googlesource.com/webm/libvpx",
+    "commit": "7e000a41a7727d5b9477dbbe5727431560d6a16c",
+    "licenseDir": "libvpx",
+    "licenseFiles": [
+      "LICENSE"
+    ],
+    "status": "included"
+  },
+  {
+    "name": "libwebp",
+    "spdx": "BSD-3-Clause",
+    "repo": "https://chromium.googlesource.com/webm/libwebp",
+    "commit": "67b8354c37d21f36d6d5cdd027ca0bcf94d3243d",
+    "licenseDir": "libwebp",
+    "licenseFiles": [
+      "COPYING"
+    ],
+    "status": "included"
+  },
+  {
+    "name": "libxml2",
+    "spdx": "MIT",
+    "repo": "https://github.com/GNOME/libxml2.git",
+    "commit": "21c8223ac091b81d5914c52eb20b1b063e29cb92",
+    "licenseDir": "libxml2",
+    "licenseFiles": [
+      "Copyright"
+    ],
+    "status": "included"
+  },
+  {
+    "name": "Little CMS",
+    "spdx": "MIT",
+    "repo": "https://github.com/mm2/Little-CMS.git",
+    "commit": "ed288c301bd85eaabcb9e1ae0f73540c5f129e1e",
+    "licenseDir": "Little-CMS",
+    "licenseFiles": [
+      "LICENSE"
+    ],
+    "status": "included"
+  },
+  {
+    "name": "LV2",
+    "spdx": "ISC",
+    "repo": "https://github.com/lv2/lv2.git",
+    "commit": "3c57dae600a5ad8d05acd53ee3490f7d91cb7be6",
+    "licenseDir": "LV2",
+    "licenseFiles": [
+      "COPYING"
+    ],
+    "status": "included"
+  },
+  {
+    "name": "nv-codec-headers",
+    "spdx": "MIT",
+    "repo": "https://github.com/FFmpeg/nv-codec-headers.git",
+    "commit": "f2053071ea93137255b6dcf42e9b4c9e0965a44e",
+    "licenseDir": "nv-codec-headers",
+    "licenseFiles": [
+      "nvEncodeAPI.h"
+    ],
+    "status": "included"
+  },
+  {
+    "name": "oneVPL",
+    "spdx": "MIT",
+    "repo": "https://github.com/intel/libvpl.git",
+    "commit": "412c5cffe3022d5ebb8a955c3b30afe7bd2e3929",
+    "licenseDir": "oneVPL",
+    "licenseFiles": [
+      "LICENSE"
+    ],
+    "status": "included"
+  },
+  {
+    "name": "OpenAL Soft",
+    "spdx": "LGPL-2.0-or-later",
+    "repo": "https://github.com/kcat/openal-soft.git",
+    "commit": "0609c8df5848040a13d67d790ac65ed95fad265f",
+    "licenseDir": "OpenAL-Soft",
+    "licenseFiles": [
+      "COPYING"
+    ],
+    "status": "included"
+  },
+  {
+    "name": "OpenAPV",
+    "spdx": "BSD-3-Clause",
+    "repo": "https://github.com/AcademySoftwareFoundation/openapv.git",
+    "commit": "3f0291391dbb1fbc27229b2543aad4ce778b0d72",
+    "licenseDir": "OpenAPV",
+    "licenseFiles": [
+      "LICENSE"
+    ],
+    "status": "included"
+  },
+  {
+    "name": "OpenCL-Headers",
+    "spdx": "Apache-2.0",
+    "repo": "https://github.com/KhronosGroup/OpenCL-Headers.git",
+    "commit": "82f60316cc142e7b21dc1d8983b26de18858fbd9",
+    "licenseDir": "OpenCL-Headers",
+    "licenseFiles": [
+      "LICENSE"
+    ],
+    "status": "included"
+  },
+  {
+    "name": "opencore-amr",
+    "spdx": "Apache-2.0",
+    "repo": "https://git.code.sf.net/p/opencore-amr/code",
+    "commit": "7dba8c32238418ce0b316a852b2224df586ca896",
+    "licenseDir": "opencore-amr",
+    "licenseFiles": [
+      "LICENSE"
+    ],
+    "status": "included"
+  },
+  {
+    "name": "OpenH264",
+    "spdx": "BSD-2-Clause",
+    "repo": "https://github.com/cisco/openh264.git",
+    "commit": "1bca62311e447fd9c39fc93de2c4b96cd5ce971c",
+    "licenseDir": "OpenH264",
+    "licenseFiles": [
+      "LICENSE"
+    ],
+    "status": "included"
+  },
+  {
+    "name": "OpenJPEG",
+    "spdx": "BSD-2-Clause",
+    "repo": "https://github.com/uclouvain/openjpeg.git",
+    "commit": "8314119b067c0fc77834731168daaebd379fdb12",
+    "licenseDir": "OpenJPEG",
+    "licenseFiles": [
+      "LICENSE"
+    ],
+    "status": "included"
+  },
+  {
+    "name": "OpenMPT",
+    "spdx": "BSD-3-Clause",
+    "repo": "https://github.com/OpenMPT/openmpt.git",
+    "commit": "ad7ba02b3fd1212e65cca02c41476af4368491ce",
+    "licenseDir": "OpenMPT",
+    "licenseFiles": [
+      "LICENSE"
+    ],
+    "status": "included"
+  },
+  {
+    "name": "Opus",
+    "spdx": "BSD-3-Clause",
+    "repo": "https://github.com/xiph/opus.git",
+    "commit": "f1afc4222aff7c5456d27581ec618ae64158fbe1",
+    "licenseDir": "Opus",
+    "licenseFiles": [
+      "COPYING"
+    ],
+    "status": "included"
+  },
+  {
+    "name": "rav1e",
+    "spdx": "BSD-2-Clause",
+    "repo": "https://github.com/xiph/rav1e.git",
+    "commit": "31435de9d76fddd38f6dcc31d4014574cebb2092",
+    "licenseDir": "rav1e",
+    "licenseFiles": [
+      "LICENSE"
+    ],
+    "status": "included"
+  },
+  {
+    "name": "SDL2",
+    "spdx": "Zlib",
+    "repo": "https://github.com/libsdl-org/SDL.git",
+    "commit": "fe30456e94e89ef2cab50172121bffb7f7f50830",
+    "licenseDir": "SDL2",
+    "licenseFiles": [
+      "LICENSE.txt"
+    ],
+    "status": "included"
+  },
+  {
+    "name": "serd",
+    "spdx": "ISC",
+    "repo": "https://github.com/drobilla/serd.git",
+    "commit": "b621b0bc790d1e8102d3138ead16b974ddda8432",
+    "licenseDir": "serd",
+    "licenseFiles": [
+      "COPYING"
+    ],
+    "status": "included"
+  },
+  {
+    "name": "shaderc",
+    "spdx": "Apache-2.0",
+    "repo": "https://github.com/google/shaderc.git",
+    "commit": "05814952134d09f8b54ae925afe578fc341cf6c1",
+    "licenseDir": "shaderc",
+    "licenseFiles": [
+      "LICENSE"
+    ],
+    "status": "included"
+  },
+  {
+    "name": "Snappy",
+    "spdx": "BSD-3-Clause",
+    "repo": "https://github.com/google/snappy.git",
+    "commit": "946606459314e55d029c85f9a8c46f8809467f0f",
+    "licenseDir": "Snappy",
+    "licenseFiles": [
+      "COPYING"
+    ],
+    "status": "included"
+  },
+  {
+    "name": "sord",
+    "spdx": "ISC",
+    "repo": "https://github.com/drobilla/sord.git",
+    "commit": "4b5232bb91e7f2f1b84df384494d073fabbcd312",
+    "licenseDir": "sord",
+    "licenseFiles": [
+      "COPYING"
+    ],
+    "status": "included"
+  },
+  {
+    "name": "SoX Resampler",
+    "spdx": "LGPL-2.1-or-later",
+    "repo": "https://git.code.sf.net/p/soxr/code",
+    "commit": "945b592b70470e29f917f4de89b4281fbbd540c0",
+    "licenseDir": "SoX-Resampler",
+    "licenseFiles": [
+      "COPYING.LGPL"
+    ],
+    "status": "included"
+  },
+  {
+    "name": "SPIRV-Cross",
+    "spdx": "Apache-2.0",
+    "repo": "https://github.com/KhronosGroup/SPIRV-Cross.git",
+    "commit": "57e4efcc84112abcd426dc5ec248b5339bee04f2",
+    "licenseDir": "SPIRV-Cross",
+    "licenseFiles": [
+      "LICENSE"
+    ],
+    "status": "included"
+  },
+  {
+    "name": "SPIRV-Headers",
+    "spdx": "MIT",
+    "repo": "https://github.com/KhronosGroup/SPIRV-Headers.git",
+    "commit": "5c6004e758e0c80185ef2cee93ae5c10fa342a5b",
+    "licenseDir": "SPIRV-Headers",
+    "licenseFiles": [
+      "LICENSE"
+    ],
+    "status": "included"
+  },
+  {
+    "name": "sratom",
+    "spdx": "ISC",
+    "repo": "https://github.com/drobilla/sratom.git",
+    "commit": "9e8ee84eed502e6030ce8bb49694fd28542b08fc",
+    "licenseDir": "sratom",
+    "licenseFiles": [
+      "COPYING"
+    ],
+    "status": "included"
+  },
+  {
+    "name": "SRT",
+    "spdx": "MPL-2.0",
+    "repo": "https://github.com/Haivision/srt.git",
+    "commit": "23af65f7dafb0f65b80312b859f80aeece557924",
+    "licenseDir": "SRT",
+    "licenseFiles": [
+      "LICENSE"
+    ],
+    "status": "included"
+  },
+  {
+    "name": "SVT-AV1",
+    "spdx": "BSD-2-Clause-Patent",
+    "repo": "https://github.com/AOMediaCodec/SVT-AV1.git",
+    "commit": "5fdf6b2f373bd96256bb6b45f892077b1b4431d9",
+    "licenseDir": "SVT-AV1",
+    "licenseFiles": [
+      "LICENSE.md"
+    ],
+    "status": "included"
+  },
+  {
+    "name": "TwoLAME",
+    "spdx": "LGPL-2.1-or-later",
+    "repo": "https://github.com/njh/twolame.git",
+    "commit": "6fced852d4d5cfad58cf9dbe3ea619b08e87d398",
+    "licenseDir": "TwoLAME",
+    "licenseFiles": [
+      "COPYING"
+    ],
+    "status": "included"
+  },
+  {
+    "name": "uavs3d",
+    "spdx": "BSD-3-Clause",
+    "repo": "https://github.com/uavs3/uavs3d.git",
+    "commit": "0e20d2c291853f196c68922a264bcd8471d75b68",
+    "licenseDir": "uavs3d",
+    "licenseFiles": [
+      "COPYING"
+    ],
+    "status": "included"
+  },
+  {
+    "name": "VapourSynth",
+    "spdx": "LGPL-2.1-or-later",
+    "repo": "https://github.com/vapoursynth/vapoursynth.git",
+    "commit": "R82",
+    "licenseDir": "VapourSynth",
+    "licenseFiles": [
+      "COPYING.LESSER"
+    ],
+    "status": "included"
+  },
+  {
+    "name": "Vulkan-Headers",
+    "spdx": "Apache-2.0 OR MIT",
+    "repo": "https://github.com/KhronosGroup/Vulkan-Headers.git",
+    "commit": "v1.4.368",
+    "licenseDir": "Vulkan-Headers",
+    "licenseFiles": [
+      "LICENSE.md"
+    ],
+    "status": "included"
+  },
+  {
+    "name": "Vulkan-Shim-Loader",
+    "spdx": "Apache-2.0 OR MIT",
+    "repo": "https://github.com/BtbN/Vulkan-Shim-Loader.git",
+    "commit": "65b3936528cd92eb4ea3de485d03f858a3850484",
+    "licenseDir": "Vulkan-Shim-Loader",
+    "licenseFiles": [
+      "LICENSE"
+    ],
+    "status": "included"
+  },
+  {
+    "name": "VVenC",
+    "spdx": "BSD-3-Clause",
+    "repo": "https://github.com/fraunhoferhhi/vvenc.git",
+    "commit": "7804c92e133983e5d81c88d0ae642201d73ee457",
+    "licenseDir": "VVenC",
+    "licenseFiles": [
+      "LICENSE.txt"
+    ],
+    "status": "included"
+  },
+  {
+    "name": "XZ Utils",
+    "spdx": "0BSD OR LGPL-2.1-or-later",
+    "repo": "https://github.com/tukaani-project/xz.git",
+    "commit": "f54febc540607b3bdee0a0e6793355df2a7e9f61",
+    "licenseDir": "XZ-Utils",
+    "licenseFiles": [
+      "COPYING",
+      "COPYING.GPLv3",
+      "COPYING.LGPLv2.1"
+    ],
+    "status": "included"
+  },
+  {
+    "name": "ZeroMQ",
+    "spdx": "MPL-2.0",
+    "repo": "https://github.com/zeromq/libzmq.git",
+    "commit": "46493370217ac135246617fa2f6ac819d8b61bfc",
+    "licenseDir": "ZeroMQ",
+    "licenseFiles": [
+      "LICENSE"
+    ],
+    "status": "included"
+  },
+  {
+    "name": "zimg",
+    "spdx": "WTFPL",
+    "repo": "https://github.com/sekrit-twc/zimg.git",
+    "commit": "67e0603271c080e22c8429856dd4a8a56587e61e",
+    "licenseDir": "zimg",
+    "licenseFiles": [
+      "COPYING"
+    ],
+    "status": "included"
+  },
+  {
+    "name": "zix",
+    "spdx": "Zlib",
+    "repo": "https://github.com/drobilla/zix.git",
+    "commit": "17d632393f5addb6fa24dda2927b96515407cca7",
+    "licenseDir": "zix",
+    "licenseFiles": [
+      "COPYING"
+    ],
+    "status": "included"
+  },
+  {
+    "name": "zlib",
+    "spdx": "Zlib",
+    "repo": "https://github.com/madler/zlib.git",
+    "commit": "99623ef7097352da7993ba614161fd6a311e046e",
+    "licenseDir": "zlib",
+    "licenseFiles": [
+      "LICENSE"
+    ],
+    "status": "included"
+  }
+]

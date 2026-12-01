@@ -161,6 +161,97 @@ function Copy-ReleaseCrt {
     return (Get-Item -LiteralPath (Join-Path $Bundle 'vcruntime140.dll')).VersionInfo.FileVersion
 }
 
+function Copy-FfmpegRuntime {
+    param(
+        [string]$Root,
+        [string]$Bundle
+    )
+
+    # Both pins are mandatory. The shared LGPL runtime is only usable as the
+    # complete set of ffmpeg.exe, its DLLs, and the license text.
+    $directory = Join-Path $Root 'packaging\bin'
+    $entry = Join-Path $directory 'ffmpeg.exe'
+    $hashPath = Join-Path $directory 'ffmpeg.exe.sha256'
+    $runtimeManifest = Join-Path $directory 'ffmpeg-runtime.sha256'
+    foreach ($required in @($entry, $hashPath, $runtimeManifest)) {
+        if (-not (Test-Path -LiteralPath $required -PathType Leaf)) {
+            throw "The pinned DRM decoder runtime is incomplete: missing $([IO.Path]::GetFileName($required))."
+        }
+    }
+    $pinLine = Get-Content -LiteralPath $hashPath | Select-Object -First 1
+    if ($pinLine -notmatch '^([0-9a-fA-F]{64})(?:\s+\*?ffmpeg\.exe)?\s*$') {
+        throw 'packaging\bin\ffmpeg.exe.sha256 is not a valid SHA-256 pin for ffmpeg.exe.'
+    }
+    $ffmpegHash = $Matches[1].ToLowerInvariant()
+    $actualFfmpegHash = (Get-FileHash -LiteralPath $entry -Algorithm SHA256).Hash.ToLowerInvariant()
+    if ($actualFfmpegHash -cne $ffmpegHash) {
+        throw 'packaging\bin\ffmpeg.exe does not match its pinned SHA256; refresh the binary and the hash together.'
+    }
+    Assert-PeX64 -Path $entry
+
+    $runtime = [ordered]@{}
+    foreach ($line in (Get-Content -LiteralPath $runtimeManifest)) {
+        if ($line -notmatch '^([0-9a-fA-F]{64})\s+\*?([^\\/]+\.(?:exe|dll|txt))$') {
+            throw 'packaging\bin\ffmpeg-runtime.sha256 contains an invalid entry.'
+        }
+        $expectedHash = $Matches[1].ToLowerInvariant()
+        $name = $Matches[2]
+        if ($runtime.Contains($name)) {
+            throw "packaging\bin\ffmpeg-runtime.sha256 lists $name more than once."
+        }
+        $sourcePath = Join-Path $directory $name
+        if (-not (Test-Path -LiteralPath $sourcePath -PathType Leaf)) {
+            throw "The pinned ffmpeg runtime is missing $name."
+        }
+        $actualHash = (Get-FileHash -LiteralPath $sourcePath -Algorithm SHA256).Hash.ToLowerInvariant()
+        if ($actualHash -cne $expectedHash) {
+            throw "packaging\bin\$name does not match ffmpeg-runtime.sha256."
+        }
+        $runtime[$name] = $actualHash
+    }
+    if (-not $runtime.Contains('ffmpeg.exe')) {
+        throw 'packaging\bin\ffmpeg-runtime.sha256 must pin ffmpeg.exe.'
+    }
+    if ($runtime['ffmpeg.exe'] -cne $ffmpegHash) {
+        throw 'The ffmpeg runtime manifest and ffmpeg.exe.sha256 disagree.'
+    }
+    foreach ($name in $runtime.Keys) {
+        $targetPath = Join-Path $Bundle $name
+        Copy-Item -LiteralPath (Join-Path $directory $name) -Destination $targetPath -Force
+        $deployedHash = (Get-FileHash -LiteralPath $targetPath -Algorithm SHA256).Hash.ToLowerInvariant()
+        if ($deployedHash -cne $runtime[$name]) {
+            throw "The release bundle has a corrupt copy of $name."
+        }
+    }
+}
+
+function Copy-FfmpegLicenses {
+    param(
+        [string]$Root,
+        [string]$Bundle
+    )
+
+    $source = Join-Path $Root 'packaging\ffmpeg-source\LICENSES'
+    $target = Join-Path $Bundle 'licenses\ffmpeg'
+    if (-not (Test-Path -LiteralPath $source -PathType Container)) {
+        throw 'The FFmpeg license tree is missing from packaging\ffmpeg-source\LICENSES.'
+    }
+    New-Item -ItemType Directory -Force -Path $target | Out-Null
+    Copy-Item -Path (Join-Path $source '*') -Destination $target -Recurse -Force
+    foreach ($name in @(
+        'ffmpeg-LICENSE.txt',
+        'ffmpeg-NOTICE.txt',
+        'ffmpeg-THIRD-PARTY-NOTICES.txt',
+        'licenses\ffmpeg\FFmpeg\COPYING.LGPLv3',
+        'licenses\ffmpeg\BtbN\LICENSE',
+        'licenses\ffmpeg\third-party\dav1d\COPYING'
+    )) {
+        if (-not (Test-Path -LiteralPath (Join-Path $Bundle $name) -PathType Leaf)) {
+            throw "The release bundle is missing the FFmpeg notice or license: $name."
+        }
+    }
+}
+
 function Assert-ReleaseCrt {
     param(
         [string]$Bundle,
@@ -538,6 +629,19 @@ function Assert-MsixPackage {
         'flutter_windows.dll',
         'libmpv-2.dll',
         'ffmpeg.exe',
+        'ffmpeg-LICENSE.txt',
+        'ffmpeg-NOTICE.txt',
+        'ffmpeg-THIRD-PARTY-NOTICES.txt',
+        'licenses/ffmpeg/FFmpeg/COPYING.LGPLv3',
+        'licenses/ffmpeg/BtbN/LICENSE',
+        'licenses/ffmpeg/third-party/dav1d/COPYING',
+        'avcodec-62.dll',
+        'avdevice-62.dll',
+        'avfilter-11.dll',
+        'avformat-62.dll',
+        'avutil-60.dll',
+        'swresample-6.dll',
+        'swscale-9.dll',
         'data/app.so',
         'data/icudtl.dat',
         'resources.pri',
@@ -1013,14 +1117,8 @@ try {
             throw "The release bundle is incomplete: missing $name."
         }
     }
-    $ffmpegSource = Join-Path $root 'packaging\bin\ffmpeg.exe'
-    $ffmpegTarget = Join-Path $bundle 'ffmpeg.exe'
-    if (-not (Test-Path -LiteralPath $ffmpegTarget -PathType Leaf)) {
-        if (-not (Test-Path -LiteralPath $ffmpegSource -PathType Leaf)) {
-            throw 'The release bundle is missing the DRM decoder runtime. Provide packaging\bin\ffmpeg.exe (see packaging/bin/README.md).'
-        }
-        Copy-Item -LiteralPath $ffmpegSource -Destination $ffmpegTarget -Force
-    }
+    Copy-FfmpegRuntime -Root $root -Bundle $bundle
+    Copy-FfmpegLicenses -Root $root -Bundle $bundle
     Get-ChildItem -LiteralPath $bundle -Recurse -File -Filter '*.pdb' | Remove-Item -Force
     Assert-BundlePolicy -Bundle $bundle
 
