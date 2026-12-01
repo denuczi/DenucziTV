@@ -1,4 +1,4 @@
-# Extended M3U playlist accounts (0.6.5)
+# Extended M3U playlist accounts (0.6.6)
 
 ## Supported sources
 

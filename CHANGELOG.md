@@ -31,6 +31,13 @@ No additional changes recorded.
 - DRM metadata participates in the entry identity, so the same URL protected
   with different keys remains a distinct channel.
 
+### Distribution
+
+- Standalone Windows x64 installer and Debian/Ubuntu amd64 package are published in the [GitHub Release](https://github.com/denuczi/DenucziTV/releases/tag/v0.6.6).
+- The release contains the EXE and DEB installers only. Their SHA-256 values are recorded in the release notes.
+- The Debian package requires `libc6 (>= 2.38)` and its declared `t64` runtime dependencies. Debian 12 and Ubuntu 22.04 do not satisfy this package's dependency baseline.
+- The Microsoft Store MSIX remains a separate distribution and update channel.
+
 ## [0.6.5](https://github.com/denuczi/DenucziTV/releases/tag/v0.6.5) — Stable
 
 ### Added

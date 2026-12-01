@@ -66,7 +66,7 @@ Use only authorized content and synthetic credentials in shared evidence.
 - Check exported playlists and copied links locally. They may contain credentials
   and must not be attached to public issues.
 
-## M3U and Xtream account checks (0.6.5)
+## M3U and Xtream account checks (0.6.6)
 
 - Import an extended M3U catalog from a local `.m3u`/`.m3u8` file and from a remote URL. Verify the four-redirect limit and rejection of oversized or invalid sources.
 - Verify Live TV and Movies classification: `.mp4`, `.mkv`, `.avi` and per-entry `#EXT-X-PLAYLIST-TYPE:VOD`; channel group names alone must not imply a movie. Real HLS segment manifests must not become IPTV catalogs.
@@ -136,6 +136,18 @@ Run `flutter test --concurrency=1 test/updates` and use the isolated preview in
   checks work without requiring administrator privileges.
 - Verify package metadata and browser download behaviour on Linux and Windows;
   DenucziTV must remain running and must never execute the installer.
+
+## Verified 0.6.6 release
+
+- Application tag: `v0.6.6`
+- Source commit: `28a8358e84ce3ed66c64f2fc751a628259360e2c`
+- Windows installer workflow [46728286486](https://github.com/denuczi/DenucziTV/actions/runs/46728286486): successful.
+- Flutter Desktop CI [46728300544](https://github.com/denuczi/DenucziTV/actions/runs/46728300544): successful. Windows and Linux release builds, Debian package verification, formatting, static analysis, and tests with coverage passed.
+- Windows standalone installer: the maintainer reported successful installation and application operation.
+- Windows installer signature status: `NotSigned`.
+- Debian build metadata: `source_dirty: false`; package built on Ubuntu 24.04.5 LTS amd64. CI success does not establish successful installation on every Debian or Ubuntu release.
+
+See the [0.6.6 release notes](releases/v0.6.6.md) for installer names, SHA-256 values, dependency requirements, and build provenance.
 
 ## Release record
 

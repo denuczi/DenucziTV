@@ -22,7 +22,7 @@
 <h2 align="center">Download</h2>
 
 <p align="center">
-  <strong><a href="https://github.com/denuczi/DenucziTV/releases/tag/v0.6.5">Latest stable release: 0.6.5</a></strong>
+  <strong><a href="https://github.com/denuczi/DenucziTV/releases/tag/v0.6.6">Latest stable release: 0.6.6</a></strong>
 </p>
 
 <div align="center">
@@ -30,8 +30,8 @@
 | Your system | Installer | Checksum |
 | :---: | :---: | :---: |
 | Windows 10 / 11, x64 | [Install from Microsoft Store](https://apps.microsoft.com/detail/9p25pqphwdvr) | Managed by Microsoft Store |
-| Windows 10 / 11, x64 (standalone) | [Download Windows installer](https://github.com/denuczi/DenucziTV/releases/download/v0.6.5/DenucziTV-Setup-0.6.5-x64.exe) | [SHA256](https://github.com/denuczi/DenucziTV/releases/download/v0.6.5/DenucziTV-Setup-0.6.5-x64.exe.sha256) |
-| Debian / Ubuntu, x64 | [Download Linux package](https://github.com/denuczi/DenucziTV/releases/download/v0.6.5/denuczitv_0.6.5%2B1-1_amd64.deb) | [SHA256](https://github.com/denuczi/DenucziTV/releases/download/v0.6.5/denuczitv_0.6.5%2B1-1_amd64.deb.sha256) |
+| Windows 10 / 11, x64 (standalone) | [Download Windows installer](https://github.com/denuczi/DenucziTV/releases/download/v0.6.6/DenucziTV-Setup-0.6.6-x64.exe) | [SHA-256](docs/releases/v0.6.6.md#sha-256-checksums) |
+| Debian / Ubuntu, x64 | [Download Linux package](https://github.com/denuczi/DenucziTV/releases/download/v0.6.6/denuczitv_0.6.6%2B1-1_amd64.deb) | [SHA-256](docs/releases/v0.6.6.md#sha-256-checksums) |
 
 </div>
 
@@ -52,53 +52,37 @@ DenucziTV does not include channels, movies, subscriptions, or provider accounts
 2. Select **Get** or **Install** in Microsoft Store and follow the prompts.
 3. Open **DenucziTV** from the Start menu. Future Store-edition updates are managed by Microsoft Store.
 
-The Store distribution has its own version and approval schedule; the standalone GitHub release is 0.6.5. Check the Store listing for the version offered in your region. Availability can depend on the user's region and Store configuration. Microsoft Store and standalone EXE installations may have separate app data: **do not assume accounts, downloads, or favorites migrate automatically between editions**.
+The Store distribution has its own version and approval schedule; the standalone GitHub release is 0.6.6. Check the Store listing for the version offered in your region. Availability can depend on the user's region and Store configuration. Microsoft Store and standalone EXE installations may have separate app data: **do not assume accounts, downloads, or favorites migrate automatically between editions**.
 
 ### Windows: standalone EXE (alternative)
 
-1. Download **`DenucziTV-Setup-0.6.5-x64.exe`** using the GitHub link above.
+1. Download **`DenucziTV-Setup-0.6.6-x64.exe`** using the GitHub link above.
 2. Run the installer and follow the setup steps.
 3. Open **DenucziTV** from the Start menu.
 
-The standalone installer is for 64-bit x64 Windows and is not digitally signed,
-so Windows may display an unknown-publisher or reputation warning. Verify the
-published SHA-256 checksum before installing; the Store edition is an alternative
-if you prefer Store-managed installation and updates.
+The standalone installer is for 64-bit x64 Windows and is not digitally signed, so Windows may display an unknown-publisher or reputation warning.
 
-<details>
-<summary>Optional: verify the Windows download</summary>
-
-Download the matching `.exe.sha256` file. In PowerShell, open the folder containing
-both files and run:
+Calculate the installer SHA-256 in PowerShell and compare it with the Windows value in the [release notes](docs/releases/v0.6.6.md#sha-256-checksums):
 
 ```powershell
-Get-FileHash .\DenucziTV-Setup-0.6.5-x64.exe -Algorithm SHA256
-Get-Content .\DenucziTV-Setup-0.6.5-x64.exe.sha256
+(Get-FileHash .\DenucziTV-Setup-0.6.6-x64.exe -Algorithm SHA256).Hash
 ```
-
-The two SHA256 values must match; letter case does not matter.
-
-</details>
 
 ### Linux: Debian / Ubuntu
 
-1. Download **`denuczitv_0.6.5+1-1_amd64.deb`** and its matching `.deb.sha256`
-   using the Linux links above.
-2. Open a terminal in the folder containing both files and run:
+1. Download **`denuczitv_0.6.6+1-1_amd64.deb`** using the Linux link above.
+2. Verify its SHA-256 against the Debian value in the [release notes](docs/releases/v0.6.6.md#sha-256-checksums), then install it:
 
    ```bash
-   sha256sum --check denuczitv_0.6.5+1-1_amd64.deb.sha256 &&
-   sudo apt install ./denuczitv_0.6.5+1-1_amd64.deb
+   printf '%s  %s\n' '6d76b4e2ebe97d6de88379d38ab79966526ccfd8df13dc3c6042b6c4c2929a7d' 'denuczitv_0.6.6+1-1_amd64.deb' | sha256sum --check && \
+   sudo apt install ./denuczitv_0.6.6+1-1_amd64.deb
    ```
 
 3. Launch **DenucziTV** from your application menu, or run `denuczitv`.
 
-The Linux package is built and has been installed on **Debian 13 amd64**. Other
-Debian/Ubuntu versions must satisfy its native library requirements; older
-systems may not be compatible. See [Debian package details](docs/DEBIAN_PACKAGING.md).
+The 0.6.6 Linux package was built on **Ubuntu 24.04.5 LTS amd64**. It requires `libc6 (>= 2.38)` and runtime packages from the `t64` transition. Debian 12 and Ubuntu 22.04 do not satisfy these requirements. Other Debian/Ubuntu releases must provide all dependencies declared by the package; compatibility is not asserted for every release. See [Debian package details](docs/DEBIAN_PACKAGING.md).
 
-These filenames are for the 0.6.5 standalone release. For another version,
-use that release's filenames and matching checksum files.
+These filenames are for the 0.6.6 standalone release. For another version, use that release's filenames and matching checksum values.
 
 ## Start using the app
 
@@ -131,6 +115,9 @@ The [published Microsoft Store edition](https://apps.microsoft.com/detail/9p25pq
 - Live TV channel switching with number keys (five-second selection timeout),
   `Enter`, `Up`/`Down`, or `W`/`S` without closing the player.
 - Video playback with audio and subtitle selection when the stream supports it.
+- ClearKey-encrypted DASH channels from M3U lists (`#KODIPROP:inputstream.adaptive`,
+  inline keys or license servers), decrypted through a local ffmpeg restream;
+  see [DRM playback](docs/DRM.md).
 - Downloads with reconnection and resume when supported by the provider.
 - Live TV, movie, and series favorites with local search, account-scoped removal,
   and bounded on-disk artwork caching.
@@ -194,7 +181,7 @@ content shown.
 | Generate a Windows installer from Linux | [Windows packaging with GitHub Actions](docs/WINDOWS_PACKAGING.md) |
 | Install the Microsoft Store edition or maintain its MSIX packaging | [Microsoft Store distribution](docs/MICROSOFT_STORE.md) |
 | Understand stable update checks and assisted downloads | [Software updates](docs/UPDATES.md) |
-| See what changed in 0.6.5 | [0.6.5 release notes](docs/releases/v0.6.5.md) |
+| See what changed in 0.6.6 | [0.6.6 release notes](docs/releases/v0.6.6.md) |
 | Publish source and release installers | [Release publishing](docs/PUBLISHING.md) |
 | Run release checks | [Quality assurance](docs/QA.md) |
 | Report a vulnerability or review credential handling | [Security policy](SECURITY.md) |

@@ -8,7 +8,7 @@ user; root access is unnecessary for packaging.
 To install the app, follow the [Linux installation steps](../README.md#linux-debian--ubuntu).
 This guide is for maintainers building or inspecting a package.
 
-The current stable GitHub release is [v0.6.5](https://github.com/denuczi/DenucziTV/releases/tag/v0.6.5).
+The current stable GitHub release is [v0.6.6](https://github.com/denuczi/DenucziTV/releases/tag/v0.6.6).
 The examples use its filenames; substitute the matching version for another
 release. Installers belong in release assets; keep `dist/` out of source commits.
 
@@ -41,17 +41,17 @@ From the repository root:
 
 ```bash
 bash scripts/package-deb.sh
-DENUCZITV_DEB=dist/denuczitv_0.6.5+1-1_amd64.deb python3 -m unittest discover -s test/packaging -p 'test_deb_package.py' -v
+DENUCZITV_DEB=dist/denuczitv_0.6.6+1-1_amd64.deb python3 -m unittest discover -s test/packaging -p 'test_deb_package.py' -v
 python3 -m unittest discover -s test/packaging -p 'test_linux_jni_policy.py' -v
 ```
 
-For `version: 0.6.5+1`, the default amd64 output is:
+For `version: 0.6.6+1`, the default amd64 output is:
 
 ```text
-dist/denuczitv_0.6.5+1-1_amd64.deb
-dist/denuczitv_0.6.5+1-1_amd64.deb.sha256
-dist/denuczitv_0.6.5+1-1_amd64.build-info.json
-dist/denuczitv_0.6.5+1-1_amd64.dependencies.log
+dist/denuczitv_0.6.6+1-1_amd64.deb
+dist/denuczitv_0.6.6+1-1_amd64.deb.sha256
+dist/denuczitv_0.6.6+1-1_amd64.build-info.json
+dist/denuczitv_0.6.6+1-1_amd64.dependencies.log
 ```
 
 The last `-1` is the Debian packaging revision. Increment it when redistributing
@@ -66,7 +66,7 @@ The bundle architecture must match the host (amd64 or arm64); cross-packaging is
 not supported. To verify a specific archive when multiple versions exist:
 
 ```bash
-DENUCZITV_DEB=dist/denuczitv_0.6.5+1-1_amd64.deb python3 -m unittest discover -s test/packaging -p 'test_deb_package.py' -v
+DENUCZITV_DEB=dist/denuczitv_0.6.6+1-1_amd64.deb python3 -m unittest discover -s test/packaging -p 'test_deb_package.py' -v
 python3 -m unittest discover -s test/packaging -p 'test_linux_jni_policy.py' -v
 ```
 
@@ -178,15 +178,15 @@ build distribution, and source revision/dirty status.
 Inspect the package and simulate installation first:
 
 ```bash
-dpkg-deb --info dist/denuczitv_0.6.5+1-1_amd64.deb
-apt-get --simulate install ./dist/denuczitv_0.6.5+1-1_amd64.deb
-(cd dist && sha256sum --check denuczitv_0.6.5+1-1_amd64.deb.sha256)
+dpkg-deb --info dist/denuczitv_0.6.6+1-1_amd64.deb
+apt-get --simulate install ./dist/denuczitv_0.6.6+1-1_amd64.deb
+(cd dist && sha256sum --check denuczitv_0.6.6+1-1_amd64.deb.sha256)
 ```
 
 When ready, install through APT so dependencies are resolved:
 
 ```bash
-sudo apt install ./dist/denuczitv_0.6.5+1-1_amd64.deb
+sudo apt install ./dist/denuczitv_0.6.6+1-1_amd64.deb
 denuczitv
 ```
 
@@ -197,6 +197,12 @@ remaining [manual QA checks](QA.md) on a real desktop before publishing.
 
 Uninstall with `sudo apt remove denuczitv`. User profile data is preserved; the
 package does not delete credentials, history, or downloaded files on removal.
+
+## Verified 0.6.6 standalone package
+
+CI run [46728300544](https://github.com/denuczi/DenucziTV/actions/runs/46728300544) passed the Linux release build, Debian package verification, and artifact upload. The generated `denuczitv_0.6.6+1-1_amd64.deb` reports source commit `28a8358e84ce3ed66c64f2fc751a628259360e2c` and `source_dirty: false` in its build metadata. The downloaded package checksum matched the recorded SHA-256. This verifies the build and package integrity; it does not claim a separate native installation test for this version on every Debian or Ubuntu release.
+
+The package was built on Ubuntu 24.04.5 LTS amd64 and declares `libc6 (>= 2.38)` and `t64` runtime dependencies. Debian 12 and Ubuntu 22.04 do not satisfy this package's dependency baseline.
 
 ## Verified 0.6.5 standalone package
 
