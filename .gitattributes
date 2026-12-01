@@ -1,0 +1,13 @@
+
+# Preserve byte-exact FFmpeg runtime files verified by SHA-256.
+/packaging/bin/ffmpeg.exe -text
+/packaging/bin/*.dll -text
+/packaging/bin/ffmpeg-LICENSE.txt -text
+/packaging/bin/ffmpeg-SOURCE.txt -text
+/packaging/bin/ffmpeg-NOTICE.txt -text
+/packaging/bin/ffmpeg-THIRD-PARTY-NOTICES.txt -text
+/packaging/bin/ffmpeg-runtime.sha256 -text
+/packaging/bin/ffmpeg.exe.sha256 -text
+
+# Preserve all files covered by the FFmpeg source bundle SHA256SUMS.
+/packaging/ffmpeg-source/** -text
