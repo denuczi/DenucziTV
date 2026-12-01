@@ -100,13 +100,16 @@ class _PlayerDialogState extends State<PlayerDialog> {
   late final LiveChannelInputController _channelInput;
   final _liveNotice = ValueNotifier<LiveChannelNotice?>(null);
   Timer? _liveNoticeTimer;
+
   /// Decrypting restream state for ClearKey channels. Created lazily so a
   /// player without protected entries never touches ffmpeg.
   ClearKeyRestream? _restream;
   ClearKeyLicenseClient? _licenseClient;
+
   /// Whether the queue opened as a single item because it holds protected
   /// entries; navigation then re-opens instead of using mpv's playlist.
   bool _singleItemOpen = false;
+
   /// Quality selection for decrypting restreams. `null` bandwidth means
   /// auto (the highest rendition the provider offers).
   List<DashQuality>? _drmQualities;
@@ -952,9 +955,7 @@ class _PlayerDialogState extends State<PlayerDialog> {
     final client = _licenseClient ??= ClearKeyLicenseClient(_network.dio);
     return client.fetch(
       licenseUrl,
-      drm.licenseHeaders.isEmpty
-          ? _network.mediaHeaders
-          : drm.licenseHeaders,
+      drm.licenseHeaders.isEmpty ? _network.mediaHeaders : drm.licenseHeaders,
     );
   }
 
@@ -1062,9 +1063,7 @@ class _PlayerDialogState extends State<PlayerDialog> {
       // A protected entry needs a decrypting restream that exists only for
       // the media being played. Queues holding such entries therefore open
       // as single items and every navigation re-opens through this path.
-      final hasProtectedEntries = _items.any(
-        (entry) => _drmFor(entry) != null,
-      );
+      final hasProtectedEntries = _items.any((entry) => _drmFor(entry) != null);
       _singleItemOpen = hasProtectedEntries;
       if (!hasProtectedEntries) {
         _drmQualities = null;
@@ -1077,7 +1076,9 @@ class _PlayerDialogState extends State<PlayerDialog> {
         items = [media];
       } else {
         // Plain entries never fail fatally; the null branch is DRM-only.
-        items = [for (final entry in _items) (await _mediaFor(entry, credentials))!];
+        items = [
+          for (final entry in _items) (await _mediaFor(entry, credentials))!,
+        ];
       }
       await _player.setPlaylistMode(PlaylistMode.none);
       if (!mounted || _nativeDisposed) return;

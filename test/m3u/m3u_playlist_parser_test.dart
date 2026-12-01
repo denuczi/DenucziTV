@@ -262,8 +262,7 @@ https://ejemplo.com/example.mpd|Origin=https://origin.com.ar/|Referer=https://re
     expect(drm.type, M3uDrmType.clearKey);
     expect(drm.isSupported, isTrue);
     expect(drm.keys, {
-      'f55aec775d92cea41ea0f80b8615495a':
-          '8927f326931c6a5af38d0cd7cd744338',
+      'f55aec775d92cea41ea0f80b8615495a': '8927f326931c6a5af38d0cd7cd744338',
     });
     expect(drm.licenseUrl, isNull);
   });
@@ -286,8 +285,7 @@ https://provider.example/live/cenc.mpd|Referer=https://amazonprime.com/|User-Age
     expect(drm.type, M3uDrmType.clearKey);
     expect(drm.isSupported, isTrue);
     expect(drm.keys, {
-      'f8b207c10f3f76aeba32a360ec52b9e4':
-          'afad49d20eb39670e93e371c1d669921',
+      'f8b207c10f3f76aeba32a360ec52b9e4': 'afad49d20eb39670e93e371c1d669921',
     });
   });
 
@@ -296,14 +294,11 @@ https://provider.example/live/cenc.mpd|Referer=https://amazonprime.com/|User-Age
 #EXTINF:-1 tvg-logo="https://motorvision.tv/logo.png",Motorvisión
 https://jmp2.uk/example.m3u8|User-Agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36
 ''');
-    expect(
-      playlist.streamFor(playlist.entries.single.id)!.headers,
-      {
-        'User-Agent':
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
-            '(KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36',
-      },
-    );
+    expect(playlist.streamFor(playlist.entries.single.id)!.headers, {
+      'User-Agent':
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
+          '(KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36',
+    });
   });
 
   test('accepts KODIPROP directives placed before the EXTINF', () {
@@ -328,10 +323,8 @@ https://media.example.org/other.mpd
 https://media.example.org/live.mpd
 ''');
     expect(playlist.streamFor(playlist.entries.single.id)!.drm!.keys, {
-      '0123456789abcdef0123456789abcdef':
-          'deadbeefdeadbeefdeadbeefdeadbeef',
-      'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa':
-          '01010101010101010101010101010101',
+      '0123456789abcdef0123456789abcdef': 'deadbeefdeadbeefdeadbeefdeadbeef',
+      'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa': '01010101010101010101010101010101',
     });
   });
 
@@ -343,8 +336,7 @@ https://media.example.org/live.mpd
 https://media.example.org/live.mpd
 ''');
     expect(playlist.streamFor(playlist.entries.single.id)!.drm!.keys, {
-      '00000000000000000000000000000000':
-          '01010101010101010101010101010101',
+      '00000000000000000000000000000000': '01010101010101010101010101010101',
     });
   });
 

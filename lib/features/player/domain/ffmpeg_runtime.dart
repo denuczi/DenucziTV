@@ -30,8 +30,7 @@ final class FfmpegLocator {
 
   String? _bundledPath() {
     final directory =
-        _executableDirectory ??
-        _parentOf(Platform.resolvedExecutable);
+        _executableDirectory ?? _parentOf(Platform.resolvedExecutable);
     if (directory == null || directory.isEmpty) return null;
     return '$directory${Platform.pathSeparator}${_binaryName()}';
   }
@@ -43,8 +42,7 @@ final class FfmpegLocator {
     final entrySeparator = Platform.isWindows ? ';' : ':';
     for (final directory in path.split(entrySeparator)) {
       if (directory.isEmpty) continue;
-      final candidate =
-          '$directory${Platform.pathSeparator}${_binaryName()}';
+      final candidate = '$directory${Platform.pathSeparator}${_binaryName()}';
       if (_exists(candidate)) return candidate;
     }
     return null;

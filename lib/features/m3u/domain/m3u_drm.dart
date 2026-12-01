@@ -76,7 +76,5 @@ final class M3uDrm {
   /// protected with different keys remains a distinct channel.
   String get identity =>
       '$type|${licenseUrl ?? ''}|'
-      '${(keys.entries.toList()..sort((a, b) => a.key.compareTo(b.key)))
-          .map((entry) => '${entry.key}:${entry.value}')
-          .join(',')}';
+      '${(keys.entries.toList()..sort((a, b) => a.key.compareTo(b.key))).map((entry) => '${entry.key}:${entry.value}').join(',')}';
 }

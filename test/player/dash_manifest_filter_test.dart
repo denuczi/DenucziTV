@@ -58,10 +58,16 @@ void main() {
         manifest,
         base: Uri.parse('https://cdn.example.net/signed/live.mpd'),
       );
-      expect(rewritten, contains('<BaseURL>https://cdn.example.net/signed/live.mpd</BaseURL>'));
+      expect(
+        rewritten,
+        contains('<BaseURL>https://cdn.example.net/signed/live.mpd</BaseURL>'),
+      );
       expect(rewritten, contains('seg-\$RepresentationID\$-\$Time\$.mp4'));
       // The rewritten document must still parse.
-      expect(() => DashManifestFilter.videoQualities(rewritten), returnsNormally);
+      expect(
+        () => DashManifestFilter.videoQualities(rewritten),
+        returnsNormally,
+      );
     });
   });
 }

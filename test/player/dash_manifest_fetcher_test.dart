@@ -42,9 +42,13 @@ void main() {
   test('follows the provider redirect and keeps the final address', () async {
     dio.httpClientAdapter = FakeAdapter((options) {
       if (options.uri == entry) {
-        return ResponseBody.fromString('', 302, headers: {
-          'location': [signed.toString()],
-        });
+        return ResponseBody.fromString(
+          '',
+          302,
+          headers: {
+            'location': [signed.toString()],
+          },
+        );
       }
       return mpd('<MPD/>');
     });
@@ -55,9 +59,13 @@ void main() {
 
   test('refuses to downgrade a secure manifest to plain HTTP', () async {
     dio.httpClientAdapter = FakeAdapter((options) {
-      return ResponseBody.fromString('', 302, headers: {
-        'location': ['http://insecure.example/live.mpd'],
-      });
+      return ResponseBody.fromString(
+        '',
+        302,
+        headers: {
+          'location': ['http://insecure.example/live.mpd'],
+        },
+      );
     });
     await expectLater(
       fetcher.fetch(entry, const {}),
@@ -73,6 +81,9 @@ void main() {
 
   test('rejects an empty manifest body', () async {
     dio.httpClientAdapter = FakeAdapter((options) => mpd(''));
-    await expectLater(fetcher.fetch(entry, const {}), throwsA(isA<AppException>()));
+    await expectLater(
+      fetcher.fetch(entry, const {}),
+      throwsA(isA<AppException>()),
+    );
   });
 }

@@ -24,9 +24,11 @@ import 'package:denuczi_tv/features/player/domain/dash_manifest.dart';
 Future<void> main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
   MediaKit.ensureInitialized();
-  final playlistPath = Platform.environment['PROBE_PLAYLIST'] ??
+  final playlistPath =
+      Platform.environment['PROBE_PLAYLIST'] ??
       (args.isNotEmpty ? args.first : '/tmp/denuczi_probe/dsports.m3u');
-  final wanted = Platform.environment['PROBE_CHANNEL'] ??
+  final wanted =
+      Platform.environment['PROBE_CHANNEL'] ??
       (args.length > 1 ? args[1] : 'DSports');
   final playlist = const M3uPlaylistParser().parse(
     File(playlistPath).readAsStringSync(),
@@ -37,9 +39,15 @@ Future<void> main(List<String> args) async {
   );
   final stream = playlist.streamFor(entry.id)!;
   final drm = stream.drm!;
-  debugPrint('PROBE parsed ${entry.title} drm=${drm.type} keys=${drm.keys.length}');
+  debugPrint(
+    'PROBE parsed ${entry.title} drm=${drm.type} keys=${drm.keys.length}',
+  );
 
-  runApp(MaterialApp(home: _ProbePage(stream: stream, drm: drm)));
+  runApp(
+    MaterialApp(
+      home: _ProbePage(stream: stream, drm: drm),
+    ),
+  );
 }
 
 class _ProbePage extends StatefulWidget {

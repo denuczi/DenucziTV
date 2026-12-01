@@ -130,9 +130,7 @@ void main() {
     final client = HttpClient();
     final firstRequest = await client.getUrl(url);
     var firstCompleted = false;
-    unawaited(
-      firstRequest.close().whenComplete(() => firstCompleted = true),
-    );
+    unawaited(firstRequest.close().whenComplete(() => firstCompleted = true));
     // Let the loopback round trip settle: the first GET attaches its client.
     await Future<void>.delayed(const Duration(milliseconds: 50));
 

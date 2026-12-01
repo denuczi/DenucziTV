@@ -182,9 +182,12 @@ final class RestreamRelayServer {
       return;
     }
     unawaited(
-      response.done.then((_) => _detachClient(response), onError: (Object _) {
-        _detachClient(response);
-      }),
+      response.done.then(
+        (_) => _detachClient(response),
+        onError: (Object _) {
+          _detachClient(response);
+        },
+      ),
     );
   }
 

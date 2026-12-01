@@ -55,9 +55,7 @@ final class ClearKeyLicenseClient {
     try {
       final bytes = base64Url.decode(base64Url.normalize(value));
       if (bytes.isEmpty) return null;
-      return bytes
-          .map((byte) => byte.toRadixString(16).padLeft(2, '0'))
-          .join();
+      return bytes.map((byte) => byte.toRadixString(16).padLeft(2, '0')).join();
     } on FormatException {
       return null;
     }

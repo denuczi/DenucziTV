@@ -48,7 +48,9 @@ final class M3uKodiPropParser {
       if (separator <= 0) throw const AppException('Invalid ClearKey license.');
       final kid = _decodeKey(pair.substring(0, separator));
       final key = _decodeKey(pair.substring(separator + 1));
-      if (keys.containsKey(kid)) throw const AppException('Duplicate ClearKey.');
+      if (keys.containsKey(kid)) {
+        throw const AppException('Duplicate ClearKey.');
+      }
       keys[kid] = key;
     }
     return M3uDrm.clearKey(Map.unmodifiable(keys));

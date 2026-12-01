@@ -40,7 +40,10 @@ void main() {
         multiKey: false,
       );
       final headers = args[args.indexOf('-headers') + 1];
-      expect(headers, 'User-Agent: Agent\r\nOrigin: https://origin.example\r\n');
+      expect(
+        headers,
+        'User-Agent: Agent\r\nOrigin: https://origin.example\r\n',
+      );
     });
 
     test('emits a continuous MPEG-TS on stdout for the given source', () {

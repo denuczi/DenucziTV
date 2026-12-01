@@ -50,10 +50,7 @@ final class RestreamArgs {
       'warning',
       '-headers',
       _headerBlock(headers),
-      if (multiKey)
-        ..._multiKeyOption(keys)
-      else
-        ..._singleKeyOption(keys),
+      if (multiKey) ..._multiKeyOption(keys) else ..._singleKeyOption(keys),
       '-i',
       source.toString(),
       '-c',
@@ -65,9 +62,8 @@ final class RestreamArgs {
   }
 
   // ffmpeg expects every header to end with CRLF, including the last one.
-  static String _headerBlock(Map<String, String> headers) => headers.entries
-      .map((entry) => '${entry.key}: ${entry.value}\r\n')
-      .join();
+  static String _headerBlock(Map<String, String> headers) =>
+      headers.entries.map((entry) => '${entry.key}: ${entry.value}\r\n').join();
 
   /// Stable releases only take a default key; the stream is then assumed to
   /// use it for every encrypted track.
@@ -115,8 +111,7 @@ final class IoRestreamProcess implements RestreamProcess {
   Stream<List<int>> get stdout => _process.stdout;
 
   @override
-  Stream<String> get stderr =>
-      _process.stderr.transform(utf8.decoder);
+  Stream<String> get stderr => _process.stderr.transform(utf8.decoder);
 
   @override
   Future<int> get exitCode => _process.exitCode;
@@ -208,8 +203,8 @@ final class ClearKeyRestream {
     _targetBandwidth = targetBandwidth;
     final executable = _locator.locate();
     if (!_multiKeyCapable) {
-      _multiKeyCapable =
-          (await _loadCapabilities(executable)).supportsMultipleKeys;
+      _multiKeyCapable = (await _loadCapabilities(executable))
+          .supportsMultipleKeys;
     }
     _executable = executable;
 
@@ -338,14 +333,18 @@ final class ClearKeyRestream {
     _process = process;
     await _stderr?.cancel();
     _diagnostics.clear();
-    _stderr = process.stderr.listen((line) {
-      _recordDiagnostic(line);
-      for (final entry in line.split('\n')) {
-        if (entry.trim().isNotEmpty) {
-          onDiagnostic?.call('ffmpeg: ${entry.trim()}');
+    _stderr = process.stderr.listen(
+      (line) {
+        _recordDiagnostic(line);
+        for (final entry in line.split('\n')) {
+          if (entry.trim().isNotEmpty) {
+            onDiagnostic?.call('ffmpeg: ${entry.trim()}');
+          }
         }
-      }
-    }, onError: (Object _) {}, cancelOnError: true);
+      },
+      onError: (Object _) {},
+      cancelOnError: true,
+    );
     unawaited(process.exitCode.then((code) => _onProcessExit(process, code)));
     await relay.attach(process.stdout);
     _stabilityTimer?.cancel();

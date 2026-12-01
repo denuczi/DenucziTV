@@ -144,9 +144,7 @@ final class DashManifestFilter {
         }
       }
       if (candidates.isNotEmpty) {
-        candidates.sort(
-          (a, b) => b.$2.bandwidth.compareTo(a.$2.bandwidth),
-        );
+        candidates.sort((a, b) => b.$2.bandwidth.compareTo(a.$2.bandwidth));
         final XmlElement chosenSet;
         final String chosenId;
         if (bandwidth == null) {
@@ -182,7 +180,10 @@ final class DashManifestFilter {
       (child) => child.name.local == 'BaseURL',
     );
     if (!hasBase) {
-      root.children.insert(0, XmlElement(XmlName('BaseURL'), [], [XmlText(base.toString())]));
+      root.children.insert(
+        0,
+        XmlElement(XmlName.parts('BaseURL'), [], [XmlText(base.toString())]),
+      );
     }
     return document.toXmlString();
   }
@@ -196,8 +197,9 @@ final class DashManifestFilter {
   }
 
   static List<XmlElement> _videoAdaptationSets(XmlElement root) => [
-    for (final set in root.descendantElements
-        .where((element) => element.name.local == 'AdaptationSet'))
+    for (final set in root.descendantElements.where(
+      (element) => element.name.local == 'AdaptationSet',
+    ))
       if (_isVideoSet(set)) set,
   ];
 
@@ -208,17 +210,23 @@ final class DashManifestFilter {
     return _qualitiesOf(set).any((quality) => quality.width != null);
   }
 
-  static List<XmlElement> _representationsOf(XmlElement set) =>
-      set.childElements.where((child) => child.name.local == 'Representation').toList();
+  static List<XmlElement> _representationsOf(XmlElement set) => set
+      .childElements
+      .where((child) => child.name.local == 'Representation')
+      .toList();
 
-  static List<XmlElement> _representations(XmlDocument document, {required bool videoOnly}) {
+  static List<XmlElement> _representations(
+    XmlDocument document, {
+    required bool videoOnly,
+  }) {
     final sets = _videoAdaptationSets(document.rootElement);
     if (videoOnly) {
       return [for (final set in sets) ..._representationsOf(set)];
     }
     return [
-      for (final set in document.rootElement.descendantElements
-          .where((element) => element.name.local == 'AdaptationSet'))
+      for (final set in document.rootElement.descendantElements.where(
+        (element) => element.name.local == 'AdaptationSet',
+      ))
         ..._representationsOf(set),
     ];
   }

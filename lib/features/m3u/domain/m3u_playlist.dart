@@ -6,11 +6,7 @@ import 'm3u_media_classifier.dart';
 
 /// An HTTP source and its per-item headers. Never persist these values in SQLite.
 final class M3uStream {
-  const M3uStream({
-    required this.uri,
-    required this.headers,
-    this.drm,
-  });
+  const M3uStream({required this.uri, required this.headers, this.drm});
 
   final Uri uri;
   final Map<String, String> headers;
@@ -115,8 +111,8 @@ final class M3uPlaylistParser {
         if (equals <= 0) continue;
         pendingProps = <String, String>{
           ...pendingProps,
-          property.substring(0, equals).trim().toLowerCase():
-              property.substring(equals + 1),
+          property.substring(0, equals).trim().toLowerCase(): property
+              .substring(equals + 1),
         };
         continue;
       }
