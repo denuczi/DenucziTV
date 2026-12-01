@@ -1,11 +1,10 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+
 import 'package:denuczi_tv/core/errors/app_exception.dart';
-
-import 'dart:convert';
-
 import 'package:denuczi_tv/features/player/application/clearkey_restream.dart';
 import 'package:denuczi_tv/features/player/domain/dash_manifest.dart';
 import 'package:denuczi_tv/features/player/domain/ffmpeg_runtime.dart';
@@ -16,6 +15,7 @@ final class FakeRestreamProcess implements RestreamProcess {
 
   final Completer<int> _exit;
   final StreamController<String> stderrController = StreamController<String>();
+
   int kills = 0;
   int hardKills = 0;
 
@@ -69,6 +69,8 @@ const syntheticManifest = '''
 ''';
 
 final class FakeManifestFetcher implements ManifestFetcher {
+  int fetches = 0;
+
   @override
   Future<DashManifest> fetch(Uri url, Map<String, String> headers) async {
     fetches++;
@@ -77,14 +79,21 @@ final class FakeManifestFetcher implements ManifestFetcher {
       url: finalManifestUrl,
     );
   }
-
-  int fetches = 0;
 }
 
 final finalManifestUrl = Uri.parse('https://cdn.example.net/signed/live.mpd');
 
 void main() {
-  const executable = '/opt/denuczi/bin/ffmpeg';
+  // Keep the fixture portable between Linux and Windows CI runners.
+  final executableDirectory = Platform.isWindows
+      ? r'C:\denuczi\bin'
+      : '/opt/denuczi/bin';
+
+  final executableName = Platform.isWindows ? 'ffmpeg.exe' : 'ffmpeg';
+
+  final executable =
+      '$executableDirectory${Platform.pathSeparator}$executableName';
+
   final source = Uri.parse('https://media.example.org/live.mpd');
 
   late FakeRestreamProcess process;
@@ -97,7 +106,7 @@ void main() {
     ManifestFetcher? manifest,
   }) => ClearKeyRestream(
     locator: FfmpegLocator(
-      environment: const {'PATH': '/opt/denuczi/bin'},
+      environment: {'PATH': executableDirectory},
       exists: (path) => path == executable,
     ),
     killTimeout: killTimeout,
@@ -120,12 +129,15 @@ void main() {
   group('ClearKeyRestream.start', () {
     test('spawns ffmpeg and returns a tokenized loopback URL', () async {
       final restream = controller();
+
       final playback = await restream.start(
         source: source,
         headers: const {'User-Agent': 'Agent'},
         keys: const {'kid': 'key'},
       );
+
       expect(startedCommands, hasLength(1));
+
       expect(
         startedCommands.single,
         containsAllInOrder([
@@ -139,10 +151,13 @@ void main() {
           ),
         ]),
       );
+
       final parsed = Uri.parse(playback.playbackUrl.toString());
+
       expect(parsed.host, '127.0.0.1');
       expect(parsed.pathSegments, hasLength(2));
       expect(parsed.pathSegments.last, 'stream.ts');
+
       // The player opens the relay manifest, not the provider URL.
       expect(
         Uri.parse(
@@ -150,10 +165,12 @@ void main() {
         ).path,
         endsWith('manifest.mpd'),
       );
+
       expect(playback.qualities.map((q) => q.id), ['v1080', 'v720', 'v240']);
       expect(playback.selectedBandwidth, 3000000);
 
       await restream.stop();
+
       expect(process.kills, 1);
       expect(process.hardKills, 0);
     });
@@ -164,15 +181,19 @@ void main() {
         // The fake keeps running past the graceful signal; only killHard()
         // ends it, exactly like a hung decoder under SIGTERM.
         process.exitsOnKill = false;
+
         final restream = controller(
           killTimeout: const Duration(milliseconds: 20),
         );
+
         await restream.start(
           source: source,
           headers: const {},
           keys: const {'kid': 'key'},
         );
+
         await restream.stop();
+
         expect(process.kills, 1);
         expect(process.hardKills, 1);
       },
@@ -182,14 +203,17 @@ void main() {
       'does not escalate when ffmpeg exits within the grace period',
       () async {
         final restream = controller();
+
         await restream.start(
           source: source,
           headers: const {},
           keys: const {'kid': 'key'},
         );
+
         // The graceful kill already ended the cooperative fake, so its exit
         // code settles before the grace timeout.
         await restream.stop();
+
         expect(process.kills, 1);
         expect(process.hardKills, 0);
       },
@@ -197,21 +221,27 @@ void main() {
 
     test('keeps only the most recent diagnostic lines', () async {
       final restream = controller(maxDiagnostics: 2);
+
       await restream.start(
         source: source,
         headers: const {},
         keys: const {'kid': 'key'},
       );
+
       process.stderrController.add('first failure\n');
       process.stderrController.add('second failure\n');
       process.stderrController.add('third failure\n');
+
       await pumpEventQueue();
+
       expect(restream.diagnostics, ['second failure', 'third failure']);
+
       await restream.stop();
     });
 
     test('fails with a generic error when the decoder cannot start', () async {
       final restream = controller();
+
       final failing = ClearKeyRestream(
         locator: FfmpegLocator(
           environment: const {'PATH': ''},
@@ -221,6 +251,7 @@ void main() {
         loadCapabilities: (_) async =>
             const FfmpegCapabilities(supportsMultipleKeys: false),
       );
+
       await expectLater(
         failing.start(
           source: source,
@@ -235,34 +266,41 @@ void main() {
           ),
         ),
       );
+
       await restream.stop();
     });
 
     test('restarts cleanly on a second start for channel zapping', () async {
       final restream = controller();
+
       await restream.start(
         source: source,
         headers: const {},
         keys: const {'k': 'v'},
       );
+
       final first = process;
       process = FakeRestreamProcess();
+
       await restream.start(
         source: source,
         headers: const {},
         keys: const {'k': 'v2'},
       );
+
       expect(first.kills, 1);
       expect(startedCommands, hasLength(2));
       expect(startedCommands.last, contains('v2'));
+
       await restream.stop();
     });
 
     test('respawns a dead decoder keeping the same playback URL', () async {
       final processes = <FakeRestreamProcess>[];
+
       final restream = ClearKeyRestream(
         locator: FfmpegLocator(
-          environment: const {'PATH': '/opt/denuczi/bin'},
+          environment: {'PATH': executableDirectory},
           exists: (path) => path == executable,
         ),
         respawnBackoff: const Duration(milliseconds: 10),
@@ -276,34 +314,45 @@ void main() {
         loadCapabilities: (_) async =>
             const FfmpegCapabilities(supportsMultipleKeys: false),
       );
+
       final playback = await restream.start(
         source: source,
         headers: const {},
         keys: const {'k': 'v'},
       );
+
       final url = playback.playbackUrl;
+
       processes.first.exit(255);
+
       await Future<void>.delayed(const Duration(milliseconds: 80));
 
       expect(processes, hasLength(2), reason: 'the supervisor respawned');
+
       // The relay kept the same tokenized URL and still serves responses.
       final client = HttpClient();
       final request = await client.getUrl(url);
       final responseFuture = request.close();
+
       await Future<void>.delayed(const Duration(milliseconds: 20));
+
       final response = await responseFuture;
+
       expect(response.statusCode, HttpStatus.ok);
+
       client.close(force: true);
 
       await restream.stop();
+
       expect(processes.last.kills, 1);
     });
 
     test('gives up after the respawn budget and closes the relay', () async {
       var spawns = 0;
+
       final restream = ClearKeyRestream(
         locator: FfmpegLocator(
-          environment: const {'PATH': '/opt/denuczi/bin'},
+          environment: {'PATH': executableDirectory},
           exists: (path) => path == executable,
         ),
         maxRespawns: 2,
@@ -317,23 +366,30 @@ void main() {
         loadCapabilities: (_) async =>
             const FfmpegCapabilities(supportsMultipleKeys: false),
       );
+
       final playback = await restream.start(
         source: source,
         headers: const {},
         keys: const {'k': 'v'},
       );
+
       final url = playback.playbackUrl;
+
       await Future<void>.delayed(const Duration(milliseconds: 120));
+
       expect(spawns, 3, reason: 'initial spawn plus the two respawns');
 
       // The relay is closed: a reconnect attempt fails outright instead of
       // hanging, so the player retry flow takes over.
       final client = HttpClient();
+
       await expectLater(
         client.getUrl(url).then((request) => request.close()),
         throwsA(isA<Exception>()),
       );
+
       client.close(force: true);
+
       await restream.stop();
     });
   });
